@@ -1,0 +1,70 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}محصولات{% endblock %}
+{% block page_title %}محصولات{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / فروشگاه / محصولات{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-filter-bar">
+    <form method="get" style="display:flex; gap:10px; flex-wrap:wrap; flex:1;">
+      <input type="text" name="q" class="form-input" style="max-width:220px;" placeholder="جستجوی محصول..." value="{{ request.GET.q }}">
+      <select name="category" class="form-select" onchange="this.form.submit()">
+        <option value="">همه دسته‌ها</option>
+        {% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+      <select name="brand" class="form-select" onchange="this.form.submit()">
+        <option value="">همه برندها</option>
+        {% for b in brands %}<option value="{{ b.pk }}" {% if request.GET.brand == b.pk|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+      </select>
+      <select name="stock" class="form-select" onchange="this.form.submit()">
+        <option value="">وضعیت موجودی</option>
+        <option value="out" {% if request.GET.stock == "out" %}selected{% endif %}>ناموجود</option>
+        <option value="low" {% if request.GET.stock == "low" %}selected{% endif %}>کم‌موجود</option>
+        <option value="in" {% if request.GET.stock == "in" %}selected{% endif %}>موجود</option>
+      </select>
+      <button type="submit" class="ap-btn ap-btn-outline ap-btn-sm">جستجو</button>
+    </form>
+    {% if perms.shop.add_product %}
+    <a href="{% url 'admin_panel:product_create' %}" class="ap-btn ap-btn-primary ap-btn-sm"><i class="bi bi-plus-lg"></i> افزودن محصول</a>
+    {% endif %}
+  </div>
+
+  {% if products %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th></th><th>نام</th><th>دسته</th><th>برند</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th><th></th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><img src="{{ p.image.url }}" alt="" style="width:40px;height:40px;border-radius:6px;object-fit:cover;"></td>
+          <td>{{ p.name }}</td>
+          <td>{{ p.category.name }}</td>
+          <td>{{ p.brand.name|default:"-" }}</td>
+          <td>{{ p.price|toman }}</td>
+          <td>
+            {% if p.stock_status == "out_of_stock" %}<span class="ap-badge ap-badge-danger">ناموجود</span>
+            {% elif p.stock_status == "low_stock" %}<span class="ap-badge ap-badge-warning">کم‌موجود ({{ p.stock|fadigits }})</span>
+            {% else %}<span class="ap-badge ap-badge-success">{{ p.stock|fadigits }} عدد</span>{% endif %}
+          </td>
+          <td>{% if p.available %}<span class="ap-badge ap-badge-success">فعال</span>{% else %}<span class="ap-badge ap-badge-muted">غیرفعال</span>{% endif %}</td>
+          <td style="display:flex; gap:6px;">
+            {% if perms.shop.change_product %}<a href="{% url 'admin_panel:product_update' p.pk %}" class="ap-btn ap-btn-outline ap-btn-sm">ویرایش</a>{% endif %}
+            {% if perms.shop.delete_product %}
+            <form method="post" action="{% url 'admin_panel:product_delete' p.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="ap-btn ap-btn-danger ap-btn-sm" data-ap-confirm="حذف محصول «{{ p.name }}» غیرقابل بازگشت است.">حذف</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-box-seam"></i>محصولی یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}

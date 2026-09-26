@@ -1,11 +1,12 @@
-from django.db import models
-from django.utils.text import slugify
-from django.urls import reverse
-from django.contrib.auth import get_user_model
 from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.urls import reverse
+from django.utils.text import slugify
 from imagekit.models import ProcessedImageField
 from imagekit.processors import ResizeToFill
-from django.core.validators import MinValueValidator, MaxValueValidator
 
 User = get_user_model()
 
@@ -156,6 +157,9 @@ class Product(models.Model):
             models.Index(fields=["slug"]),
             models.Index(fields=["name"]),
         ]
+        permissions = [
+            ("manage_inventory", "می‌تواند موجودی محصولات را مدیریت کند"),
+        ]
 
     def __str__(self):
         return self.name
@@ -167,6 +171,18 @@ class Product(models.Model):
 
     def get_absolute_url(self):
         return reverse("shop:product-detail", args=[self.slug])
+
+    @property
+    def stock_status(self):
+        """Return a stock status keyword used for admin indicators."""
+        from django.conf import settings
+
+        threshold = getattr(settings, "LOW_STOCK_THRESHOLD", 5)
+        if self.stock <= 0:
+            return "out_of_stock"
+        if self.stock <= threshold:
+            return "low_stock"
+        return "in_stock"
 
     def get_price(self, include_tax=False, discount=None):
         """Returns the final price of the product."""

@@ -1,0 +1,109 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}داشبورد{% endblock %}
+{% block page_title %}داشبورد{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a>{% endblock %}
+
+{% block content %}
+
+{% if user_stats or order_stats or product_stats or content_stats %}
+<div class="ap-kpi-grid">
+  {% if user_stats %}
+  <div class="ap-kpi">
+    <div class="ap-kpi-label">کاربران</div>
+    <div class="ap-kpi-value">{{ user_stats.total|fadigits }}</div>
+    <div class="ap-kpi-sub">
+      <span><i class="bi bi-person-plus"></i> {{ user_stats.new_this_week|fadigits }} جدید این هفته</span>
+      <span><i class="bi bi-check-circle"></i> {{ user_stats.active|fadigits }} فعال</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if sales_stats %}
+  <div class="ap-kpi">
+    <div class="ap-kpi-label">فروش</div>
+    <div class="ap-kpi-value">{{ sales_stats.today|default:0|toman }}</div>
+    <div class="ap-kpi-sub">
+      <span>این ماه: {{ sales_stats.this_month|default:0|toman }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if order_stats %}
+  <div class="ap-kpi">
+    <div class="ap-kpi-label">سفارش‌ها</div>
+    <div class="ap-kpi-value">{{ order_stats.total|fadigits }}</div>
+    <div class="ap-kpi-sub">
+      <span class="ap-badge ap-badge-warning">{{ order_stats.pending|fadigits }} در انتظار</span>
+      <span class="ap-badge ap-badge-info">{{ order_stats.processing|fadigits }} پردازش</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if product_stats %}
+  <div class="ap-kpi">
+    <div class="ap-kpi-label">فروشگاه</div>
+    <div class="ap-kpi-value">{{ product_stats.total|fadigits }}</div>
+    <div class="ap-kpi-sub">
+      <span class="ap-badge ap-badge-danger">{{ product_stats.out_of_stock|fadigits }} ناموجود</span>
+      <span class="ap-badge ap-badge-warning">{{ product_stats.low_stock|fadigits }} کم‌موجود</span>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="ap-section-grid">
+  <div class="ap-card">
+    <div class="ap-card-header"><h2 class="ap-card-title">سفارش‌های اخیر</h2>
+      {% if perms.order.view_order %}<a href="{% url 'admin_panel:order_list' %}" class="ap-btn ap-btn-outline ap-btn-sm">مشاهده همه</a>{% endif %}
+    </div>
+    {% if recent_orders %}
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <thead><tr><th>شماره سفارش</th><th>کاربر</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th></tr></thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr onclick="window.location='{% url 'admin_panel:order_detail' order.pk %}'" style="cursor:pointer;">
+            <td>{{ order.order_number|fadigits }}</td>
+            <td>{{ order.user.email }}</td>
+            <td>{{ order.total|toman }}</td>
+            <td><span class="ap-badge ap-badge-info">{{ order.get_status_display }}</span></td>
+            <td>{{ order.created_date|jalali }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="ap-empty"><i class="bi bi-receipt"></i>هنوز سفارشی ثبت نشده است.</div>
+    {% endif %}
+  </div>
+
+  <div class="ap-card">
+    <div class="ap-card-header"><h2 class="ap-card-title">دسترسی سریع</h2></div>
+    <div class="ap-card-body" style="display:flex; flex-direction:column; gap:10px;">
+      {% if perms.shop.add_product %}
+      <a href="{% url 'admin_panel:product_create' %}" class="ap-btn ap-btn-outline"><i class="bi bi-plus-lg"></i> افزودن محصول</a>
+      {% endif %}
+      {% if perms.blog.add_post %}
+      <a href="{% url 'admin_panel:post_create' %}" class="ap-btn ap-btn-outline"><i class="bi bi-plus-lg"></i> ایجاد مقاله</a>
+      {% endif %}
+      {% if perms.order.view_order %}
+      <a href="{% url 'admin_panel:order_list' %}?status=pending" class="ap-btn ap-btn-outline"><i class="bi bi-hourglass-split"></i> سفارش‌های در انتظار</a>
+      {% endif %}
+      {% if perms.website.view_contact %}
+      <a href="{% url 'admin_panel:contact_list' %}?status=unread" class="ap-btn ap-btn-outline"><i class="bi bi-envelope"></i> پیام‌های خوانده‌نشده</a>
+      {% endif %}
+      {% if perms.blog.approve_comment %}
+      <a href="{% url 'admin_panel:comment_list' %}?status=pending" class="ap-btn ap-btn-outline"><i class="bi bi-chat-dots"></i> نظرات در انتظار تأیید</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if not user_stats and not order_stats and not product_stats and not content_stats %}
+<div class="ap-card"><div class="ap-empty"><i class="bi bi-shield-lock"></i>شما به هیچ‌کدام از بخش‌های داشبورد دسترسی ندارید. برای دسترسی بیشتر با مدیر ارشد تماس بگیرید.</div></div>
+{% endif %}
+
+{% endblock %}

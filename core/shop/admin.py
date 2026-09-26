@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Product, Category, Brand, Review, ProductImage, Wishlist
+
+from .models import Brand, Category, Product, ProductImage, Review, Wishlist
 
 
 @admin.register(Category)

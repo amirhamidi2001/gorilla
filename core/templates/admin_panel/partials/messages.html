@@ -1,0 +1,9 @@
+{% if messages %}
+  {% for message in messages %}
+    <div class="ap-server-message" data-type="{% if message.tags == 'error' %}error{% else %}success{% endif %}" style="display:none;">{{ message }}</div>
+    <div class="ap-alert {% if message.tags == 'error' %}ap-alert-error{% elif message.tags == 'warning' %}ap-alert-warning{% else %}ap-alert-success{% endif %}">
+      <i class="bi {% if message.tags == 'error' %}bi-x-circle{% else %}bi-check-circle{% endif %}"></i>
+      {{ message }}
+    </div>
+  {% endfor %}
+{% endif %}

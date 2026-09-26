@@ -1,0 +1,57 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}کاربران{% endblock %}
+{% block page_title %}کاربران{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / کاربران{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <form class="ap-filter-bar" method="get">
+    <input type="text" name="q" class="form-input" style="max-width:240px;" placeholder="جستجو در ایمیل، نام یا شماره تماس..." value="{{ search }}">
+    <select name="status" class="form-select" onchange="this.form.submit()">
+      <option value="">همه وضعیت‌ها</option>
+      <option value="active" {% if request.GET.status == "active" %}selected{% endif %}>فعال</option>
+      <option value="inactive" {% if request.GET.status == "inactive" %}selected{% endif %}>غیرفعال</option>
+    </select>
+    <select name="role" class="form-select" onchange="this.form.submit()">
+      <option value="">همه نقش‌ها</option>
+      <option value="customer" {% if request.GET.role == "customer" %}selected{% endif %}>مشتری</option>
+      <option value="staff" {% if request.GET.role == "staff" %}selected{% endif %}>مدیر (Staff)</option>
+      <option value="superuser" {% if request.GET.role == "superuser" %}selected{% endif %}>مدیر ارشد</option>
+    </select>
+    <button type="submit" class="ap-btn ap-btn-primary ap-btn-sm">جستجو</button>
+  </form>
+
+  {% if users %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead>
+        <tr><th>ایمیل</th><th>نام</th><th>وضعیت</th><th>سطح دسترسی</th><th>تاریخ عضویت</th><th>آخرین ورود</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.email }}</td>
+          <td>{{ u.user_profile.get_fullname|default:"-" }}</td>
+          <td>
+            {% if u.is_active %}<span class="ap-badge ap-badge-success">فعال</span>{% else %}<span class="ap-badge ap-badge-danger">غیرفعال</span>{% endif %}
+          </td>
+          <td>
+            {% if u.is_superuser %}<span class="ap-badge ap-badge-info">مدیر ارشد</span>
+            {% elif u.is_staff %}<span class="ap-badge ap-badge-info">مدیر</span>
+            {% else %}<span class="ap-badge ap-badge-muted">مشتری</span>{% endif %}
+          </td>
+          <td>{{ u.created_date|jalali:False }}</td>
+          <td>{{ u.last_login|jalali|default:"-" }}</td>
+          <td><a href="{% url 'admin_panel:user_detail' u.pk %}" class="ap-btn ap-btn-outline ap-btn-sm">مشاهده</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-people"></i>کاربری یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}

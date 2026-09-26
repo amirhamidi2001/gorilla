@@ -6,7 +6,6 @@ from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import TemplateView
 from django.views.generic.edit import FormView
-
 from website.forms import ContactForm, NewsletterForm
 
 

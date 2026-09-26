@@ -1,9 +1,10 @@
 from decimal import Decimal
-from django.test import TestCase
-from django.core.files.uploadedfile import SimpleUploadedFile
+
 from django.contrib.auth import get_user_model
-from shop.models import Product, Category
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
 from order.models import Address, Order, OrderItem
+from shop.models import Category, Product
 
 User = get_user_model()
 

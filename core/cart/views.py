@@ -1,7 +1,9 @@
 from typing import Any
-from django.views.generic import View, TemplateView
+
 from django.http import JsonResponse
+from django.views.generic import TemplateView, View
 from shop.models import Product
+
 from .cart import CartSession
 
 

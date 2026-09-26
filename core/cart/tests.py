@@ -1,8 +1,9 @@
 from decimal import Decimal
-from django.test import TestCase
-from django.contrib.auth import get_user_model
-from shop.models import Product, Category
+
 from cart.models import Cart, CartItem
+from django.contrib.auth import get_user_model
+from django.test import TestCase
+from shop.models import Category, Product
 
 User = get_user_model()
 

@@ -1,0 +1,41 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}لاگ فعالیت‌ها{% endblock %}
+{% block page_title %}لاگ فعالیت‌ها{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / سیستم / لاگ فعالیت‌ها{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <form class="ap-filter-bar" method="get">
+    <select name="action" class="form-select" onchange="this.form.submit()">
+      <option value="">همه عملیات</option>
+      {% for value, label in action_choices %}
+      <option value="{{ value }}" {% if request.GET.action == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  {% if logs %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>زمان</th><th>کاربر</th><th>عملیات</th><th>رکورد</th><th>توضیحات</th><th>IP</th></tr></thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.created_at|jalali }}</td>
+          <td>{{ log.user.email|default:"سیستم" }}</td>
+          <td><span class="ap-badge ap-badge-info">{{ log.get_action_display }}</span></td>
+          <td>{{ log.model_name }} {{ log.object_repr }}</td>
+          <td>{{ log.description }}</td>
+          <td dir="ltr">{{ log.ip_address|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-clock-history"></i>هنوز رخدادی ثبت نشده است.</div>
+  {% endif %}
+</div>
+{% endblock %}

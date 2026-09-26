@@ -1,0 +1,29 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}{% if object %}ویرایش محصول{% else %}افزودن محصول{% endif %}{% endblock %}
+{% block page_title %}{% if object %}ویرایش محصول{% else %}افزودن محصول{% endif %}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:product_list' %}">محصولات</a> / {% if object %}ویرایش{% else %}افزودن{% endif %}{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="ap-alert ap-alert-error">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="ap-section-grid" style="grid-template-columns: 1fr 1fr;">
+        {% for field in form %}
+        <div class="ap-form-row">
+          <label class="ap-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="req"> *</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="ap-help-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <button type="submit" class="ap-btn ap-btn-primary">ذخیره</button>
+        <a href="{% url 'admin_panel:product_list' %}" class="ap-btn ap-btn-outline">انصراف</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

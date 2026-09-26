@@ -1,0 +1,25 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}{% if object %}ویرایش دسته‌بندی{% else %}افزودن دسته‌بندی{% endif %}{% endblock %}
+{% block page_title %}{% if object %}ویرایش دسته‌بندی{% else %}افزودن دسته‌بندی{% endif %}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:category_list' %}">دسته‌بندی‌ها</a> / {% if object %}ویرایش{% else %}افزودن{% endif %}{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-card-body">
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="ap-form-row">
+        <label class="ap-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="req"> *</span>{% endif %}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="ap-btn ap-btn-primary">ذخیره</button>
+        <a href="{% url 'admin_panel:category_list' %}" class="ap-btn ap-btn-outline">انصراف</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

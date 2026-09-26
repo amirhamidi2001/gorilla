@@ -1,5 +1,6 @@
 from django.contrib.sitemaps import Sitemap
-from .models import Product, Category, Brand
+
+from .models import Brand, Category, Product
 
 
 class ProductSitemap(Sitemap):

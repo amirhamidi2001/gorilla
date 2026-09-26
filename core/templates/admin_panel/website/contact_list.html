@@ -1,0 +1,37 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}پیام‌های تماس{% endblock %}
+{% block page_title %}پیام‌های تماس{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / ارتباطات / پیام‌های تماس{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-filter-bar">
+    <a href="?status=unread" class="ap-btn ap-btn-sm {% if request.GET.status == 'unread' %}ap-btn-primary{% else %}ap-btn-outline{% endif %}">خوانده‌نشده</a>
+    <a href="{% url 'admin_panel:contact_list' %}" class="ap-btn ap-btn-sm {% if not request.GET.status %}ap-btn-primary{% else %}ap-btn-outline{% endif %}">همه</a>
+  </div>
+
+  {% if contacts %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th></th><th>نام</th><th>ایمیل</th><th>موضوع</th><th>تاریخ</th><th></th></tr></thead>
+      <tbody>
+        {% for c in contacts %}
+        <tr style="{% if not c.is_read %}font-weight:700;{% endif %}">
+          <td>{% if not c.is_read %}<span class="ap-badge ap-badge-info">جدید</span>{% endif %}</td>
+          <td>{{ c.name }}</td>
+          <td dir="ltr">{{ c.email }}</td>
+          <td>{{ c.subject }}</td>
+          <td>{{ c.created_at|jalali }}</td>
+          <td><a href="{% url 'admin_panel:contact_detail' c.pk %}" class="ap-btn ap-btn-outline ap-btn-sm">مشاهده</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-envelope"></i>پیامی وجود ندارد.</div>
+  {% endif %}
+</div>
+{% endblock %}

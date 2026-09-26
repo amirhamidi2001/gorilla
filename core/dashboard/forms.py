@@ -1,10 +1,9 @@
+from accounts.models import Profile
 from django import forms
 from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
-from django.contrib.auth.password_validation import validate_password
-
-from accounts.models import Profile
 from order.models import Address
 
 

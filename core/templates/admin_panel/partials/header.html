@@ -1,0 +1,61 @@
+<header class="ap-header">
+  <div class="ap-flex">
+    <button class="ap-mobile-toggle" data-ap-sidebar-toggle aria-label="باز کردن منو">
+      <i class="bi bi-list"></i>
+    </button>
+    <div>
+      <div class="ap-header-title">{% block page_title %}داشبورد{% endblock %}</div>
+      <div class="ap-breadcrumb">
+        {% block breadcrumbs %}
+        <a href="{% url 'admin_panel:dashboard' %}">داشبورد</a>
+        {% endblock %}
+      </div>
+    </div>
+  </div>
+
+  <form class="ap-header-search" method="get" action="{% url 'admin_panel:product_list' %}">
+    <i class="bi bi-search"></i>
+    <input type="text" name="q" placeholder="جستجوی سریع در محصولات...">
+  </form>
+
+  <div class="ap-header-actions">
+    <a href="/" target="_blank" class="ap-icon-btn" title="مشاهده سایت">
+      <i class="bi bi-box-arrow-up-left"></i>
+    </a>
+
+    <button class="ap-icon-btn" data-ap-dropdown-toggle="#ap-notif-dropdown" title="اعلان‌ها" style="position:relative;">
+      <i class="bi bi-bell"></i>
+      {% if admin_notifications_count %}<span class="dot"></span>{% endif %}
+    </button>
+
+    <div class="ap-user-menu" data-ap-dropdown-toggle="#ap-user-dropdown">
+      <div class="ap-avatar">{{ request.user.email|slice:":1"|upper }}</div>
+      <div>
+        <div class="ap-user-name">{{ request.user.email }}</div>
+        <div class="ap-user-role">
+          {% if request.user.is_superuser %}مدیر ارشد{% else %}{{ request.user.groups.first.name|default:"عضو تیم" }}{% endif %}
+        </div>
+      </div>
+      <i class="bi bi-chevron-down" style="font-size:11px;"></i>
+    </div>
+  </div>
+
+  <div class="ap-dropdown" id="ap-notif-dropdown" style="left:auto; right:20px; top:56px;">
+    {% if admin_notifications %}
+      {% for n in admin_notifications %}
+        <a href="{% url n.url %}">{{ n.text }}</a>
+      {% endfor %}
+    {% else %}
+      <div style="padding:10px; font-size:12.5px; color:var(--ap-text-muted);">اعلان جدیدی وجود ندارد.</div>
+    {% endif %}
+  </div>
+
+  <div class="ap-dropdown" id="ap-user-dropdown">
+    <a href="{% url 'admin_panel:settings' %}"><i class="bi bi-gear"></i> تنظیمات حساب</a>
+    <a href="/" target="_blank"><i class="bi bi-globe2"></i> مشاهده سایت</a>
+    <form method="post" action="{% url 'admin_panel:logout' %}">
+      {% csrf_token %}
+      <button type="submit"><i class="bi bi-box-arrow-left"></i> خروج</button>
+    </form>
+  </div>
+</header>

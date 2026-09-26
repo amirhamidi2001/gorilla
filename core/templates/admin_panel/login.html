@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>ورود به پنل مدیریت | گوریلا</title>
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'admin_panel/css/admin.css' %}" rel="stylesheet">
+</head>
+<body class="admin-panel">
+  <div class="ap-login-wrap">
+    <div class="ap-login-card">
+      <div class="ap-login-logo">
+        <span class="ap-logo-dot" style="width:48px;height:48px;font-size:22px;"><i class="bi bi-shield-lock"></i></span>
+      </div>
+      <h1 style="text-align:center; font-size:18px; margin:0 0 4px;">ورود به پنل مدیریت</h1>
+      <p style="text-align:center; color:var(--ap-text-muted); font-size:13px; margin:0 0 22px;">
+        این بخش مخصوص مدیران فروشگاه گوریلا است.
+      </p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="ap-alert {% if message.tags == 'error' %}ap-alert-error{% else %}ap-alert-info{% endif %}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="ap-alert ap-alert-error">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+
+        <div class="ap-form-row">
+          <label class="ap-label" for="id_email">ایمیل</label>
+          {{ form.email }}
+        </div>
+        <div class="ap-form-row">
+          <label class="ap-label" for="id_password">رمز عبور</label>
+          {{ form.password }}
+        </div>
+
+        <button type="submit" class="ap-btn ap-btn-primary" style="width:100%; justify-content:center; padding:11px;">
+          ورود به پنل
+        </button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

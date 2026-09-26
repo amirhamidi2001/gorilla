@@ -1,0 +1,25 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}برچسب‌ها{% endblock %}
+{% block page_title %}برچسب‌ها{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / وبلاگ / برچسب‌ها{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  {% if tags %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>برچسب</th><th>تعداد استفاده</th></tr></thead>
+      <tbody>
+        {% for tag in tags %}
+        <tr><td>{{ tag.name }}</td><td>{{ tag.usage_count|fadigits }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-tag"></i>برچسبی ثبت نشده است.</div>
+  {% endif %}
+</div>
+{% endblock %}

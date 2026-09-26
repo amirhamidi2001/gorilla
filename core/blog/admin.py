@@ -1,5 +1,5 @@
+from blog.models import Category, Comment, Post
 from django.contrib import admin
-from blog.models import Category, Post, Comment
 
 
 class CategoryAdmin(admin.ModelAdmin):

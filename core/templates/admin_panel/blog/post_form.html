@@ -1,0 +1,29 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}{% if object %}ویرایش مقاله{% else %}ایجاد مقاله{% endif %}{% endblock %}
+{% block page_title %}{% if object %}ویرایش مقاله{% else %}ایجاد مقاله{% endif %}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:post_list' %}">مقالات</a> / {% if object %}ویرایش{% else %}ایجاد{% endif %}{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="ap-form-row">
+        <label class="ap-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="req"> *</span>{% endif %}</label>
+        {{ field }}
+        {% if field.help_text %}<div class="ap-help-text">{{ field.help_text }}</div>{% endif %}
+        {% for error in field.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      {% if not perms.blog.publish_article %}
+      <p class="ap-help-text">توجه: انتشار نهایی مقاله نیازمند دسترسی جداگانه است.</p>
+      {% endif %}
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="ap-btn ap-btn-primary">ذخیره</button>
+        <a href="{% url 'admin_panel:post_list' %}" class="ap-btn ap-btn-outline">انصراف</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

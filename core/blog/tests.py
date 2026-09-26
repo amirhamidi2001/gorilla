@@ -1,10 +1,9 @@
-from django.test import TestCase, Client
-from django.urls import reverse, resolve
-from django.contrib.auth import get_user_model
-
-from blog.models import Category, Post, Comment
 from blog.forms import CommentForm
-from blog.views import PostListView, PostDetailView
+from blog.models import Category, Comment, Post
+from blog.views import PostDetailView, PostListView
+from django.contrib.auth import get_user_model
+from django.test import Client, TestCase
+from django.urls import resolve, reverse
 
 User = get_user_model()
 

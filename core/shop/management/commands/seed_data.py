@@ -1,9 +1,10 @@
-from django.core.management.base import BaseCommand
-from faker import Faker
 import random
 from decimal import Decimal
-from shop.models import Brand, Category, Product  # adjust your app name if needed
+
+from django.core.management.base import BaseCommand
 from django.utils.text import slugify
+from faker import Faker
+from shop.models import Brand, Category, Product  # adjust your app name if needed
 
 fake = Faker()
 

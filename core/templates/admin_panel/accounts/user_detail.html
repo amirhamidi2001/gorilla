@@ -1,0 +1,103 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}{{ target_user.email }}{% endblock %}
+{% block page_title %}جزئیات کاربر{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:user_list' %}">کاربران</a> / {{ target_user.email }}{% endblock %}
+
+{% block content %}
+<div class="ap-section-grid">
+  <div class="ap-card">
+    <div class="ap-card-header"><h2 class="ap-card-title">اطلاعات کاربر</h2></div>
+    <div class="ap-card-body">
+      <p><strong>ایمیل:</strong> {{ target_user.email }}</p>
+      <p><strong>نام:</strong> {{ target_user.user_profile.get_fullname|default:"-" }}</p>
+      <p><strong>شماره تماس:</strong> {{ target_user.user_profile.phone_number|default:"-" }}</p>
+      <p><strong>تاریخ عضویت:</strong> {{ target_user.created_date|jalali }}</p>
+      <p><strong>آخرین ورود:</strong> {{ target_user.last_login|jalali|default:"هرگز" }}</p>
+      <p>
+        <strong>وضعیت:</strong>
+        {% if target_user.is_active %}<span class="ap-badge ap-badge-success">فعال</span>{% else %}<span class="ap-badge ap-badge-danger">غیرفعال</span>{% endif %}
+        {% if target_user.is_superuser %}<span class="ap-badge ap-badge-info">مدیر ارشد</span>{% elif target_user.is_staff %}<span class="ap-badge ap-badge-info">مدیر</span>{% endif %}
+      </p>
+
+      {% if perms.accounts.change_user %}
+      <form method="post" action="{% url 'admin_panel:user_toggle_active' target_user.pk %}" style="margin-top:14px;">
+        {% csrf_token %}
+        {% if target_user.pk == request.user.pk %}
+          <button type="button" class="ap-btn ap-btn-outline" disabled title="نمی‌توانید حساب خودتان را غیرفعال کنید">
+            {% if target_user.is_active %}غیرفعال کردن{% else %}فعال کردن{% endif %}
+          </button>
+        {% else %}
+          <button type="submit" class="ap-btn {% if target_user.is_active %}ap-btn-danger{% else %}ap-btn-outline{% endif %}"
+                  data-ap-confirm="آیا از تغییر وضعیت این کاربر مطمئن هستید؟">
+            {% if target_user.is_active %}غیرفعال کردن کاربر{% else %}فعال کردن کاربر{% endif %}
+          </button>
+        {% endif %}
+      </form>
+      {% endif %}
+
+      {% if request.user.is_superuser and target_user.pk != request.user.pk %}
+      <form method="post" action="{% url 'admin_panel:user_toggle_superuser' target_user.pk %}" style="margin-top:10px;">
+        {% csrf_token %}
+        <button type="submit" class="ap-btn ap-btn-outline"
+                data-ap-confirm="این عملیات سطح دسترسی مدیر ارشد را تغییر می‌دهد. ادامه می‌دهید؟">
+          {% if target_user.is_superuser %}لغو دسترسی مدیر ارشد{% else %}اعطای دسترسی مدیر ارشد{% endif %}
+        </button>
+      </form>
+      {% endif %}
+
+      {% if perms.accounts.delete_user and target_user.pk != request.user.pk %}
+      <form method="post" action="{% url 'admin_panel:user_delete' target_user.pk %}" style="margin-top:10px;">
+        {% csrf_token %}
+        <button type="submit" class="ap-btn ap-btn-danger" data-ap-confirm="حذف کاربر غیرقابل بازگشت است. مطمئن هستید؟">
+          حذف کاربر
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ap-card">
+    <div class="ap-card-header"><h2 class="ap-card-title">نقش‌ها</h2></div>
+    <div class="ap-card-body">
+      {% if perms.accounts.change_user %}
+      <form method="post" action="{% url 'admin_panel:user_update_roles' target_user.pk %}">
+        {% csrf_token %}
+        {% for group in all_groups %}
+        <label style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:13.5px;">
+          <input type="checkbox" name="groups" value="{{ group.pk }}" {% if group in target_user.groups.all %}checked{% endif %}>
+          {{ group.name }}
+        </label>
+        {% endfor %}
+        <button type="submit" class="ap-btn ap-btn-primary ap-btn-sm" style="margin-top:8px;">ذخیره نقش‌ها</button>
+      </form>
+      {% else %}
+      <p class="ap-text-muted">{{ target_user.groups.all|join:"، " }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="ap-card" style="margin-top:18px;">
+  <div class="ap-card-header"><h2 class="ap-card-title">سفارش‌های اخیر</h2></div>
+  {% if orders %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>شماره سفارش</th><th>مبلغ</th><th>وضعیت</th><th>تاریخ</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td>{{ order.order_number|fadigits }}</td>
+          <td>{{ order.total|toman }}</td>
+          <td><span class="ap-badge ap-badge-info">{{ order.get_status_display }}</span></td>
+          <td>{{ order.created_date|jalali }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-receipt"></i>این کاربر هنوز سفارشی ثبت نکرده است.</div>
+  {% endif %}
+</div>
+{% endblock %}

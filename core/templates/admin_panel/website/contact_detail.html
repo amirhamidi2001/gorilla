@@ -1,0 +1,25 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}پیام {{ contact.name }}{% endblock %}
+{% block page_title %}پیام تماس{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:contact_list' %}">پیام‌های تماس</a> / {{ contact.name }}{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-card-body">
+    <p><strong>نام:</strong> {{ contact.name }}</p>
+    <p><strong>ایمیل:</strong> <span dir="ltr">{{ contact.email }}</span></p>
+    <p><strong>موضوع:</strong> {{ contact.subject }}</p>
+    <p><strong>تاریخ:</strong> {{ contact.created_at|jalali }}</p>
+    <hr style="border-color: var(--ap-border); margin:14px 0;">
+    <p style="white-space:pre-wrap;">{{ contact.message }}</p>
+
+    {% if perms.website.delete_contact %}
+    <form method="post" action="{% url 'admin_panel:contact_delete' contact.pk %}" style="margin-top:16px;">
+      {% csrf_token %}
+      <button type="submit" class="ap-btn ap-btn-danger" data-ap-confirm="حذف این پیام غیرقابل بازگشت است.">حذف پیام</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,6 +1,7 @@
 from decimal import Decimal
-from django.test import TestCase
+
 from django.contrib.auth import get_user_model
+from django.test import TestCase
 from shop.models import Brand, Category, Product, ProductImage, Review, Wishlist
 
 User = get_user_model()

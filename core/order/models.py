@@ -1,11 +1,11 @@
-from django.db import models
-from django.core.validators import MaxValueValidator, MinValueValidator
-from django.contrib.auth import get_user_model
 from decimal import Decimal
-from django.utils.translation import gettext_lazy as _
-from django.core.exceptions import ValidationError
-from accounts.validators import validate_iranian_cellphone_number
 
+from accounts.validators import validate_iranian_cellphone_number
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 User = get_user_model()
 
@@ -173,6 +173,9 @@ class Order(models.Model):
         verbose_name = "سفارش"
         verbose_name_plural = "سفارشات"
         ordering = ["-created_date"]
+        permissions = [
+            ("change_order_status", "می‌تواند وضعیت سفارش را تغییر دهد"),
+        ]
 
     def __str__(self):
         return f"سفارش #{self.order_number}"
@@ -182,6 +185,7 @@ class Order(models.Model):
             # Generate unique order number
             import random
             import string
+
             from django.utils import timezone
 
             timestamp = timezone.now().strftime("%Y%m%d%H%M%S")

@@ -1,10 +1,10 @@
 from decimal import Decimal
 from typing import Dict, List, Optional
 
+from cart.models import Cart, CartItem
 from django.db import transaction
 from django.db.models import F
 from shop.models import Product
-from cart.models import Cart, CartItem
 
 
 class CartSession:

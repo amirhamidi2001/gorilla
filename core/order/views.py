@@ -1,23 +1,24 @@
-from django.shortcuts import redirect, get_object_or_404
-from django.urls import reverse_lazy
-from django.views.generic import CreateView, DetailView, ListView
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib import messages
-from django.db import transaction
-from decimal import Decimal
-from django.contrib.auth.decorators import login_required
-from django.utils.decorators import method_decorator
-from django.contrib.admin.views.decorators import staff_member_required
-from django.http import HttpResponse
-from django.template.loader import render_to_string
-from weasyprint import HTML
 import tempfile
+from decimal import Decimal
 
-from .store_settings import STORE_INFO
-from .models import Order, OrderItem, Address
-from .forms import CheckoutForm
-from cart.models import Cart
 from cart.cart import CartSession
+from cart.models import Cart
+from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db import transaction
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.template.loader import render_to_string
+from django.urls import reverse_lazy
+from django.utils.decorators import method_decorator
+from django.views.generic import CreateView, DetailView, ListView
+from weasyprint import HTML
+
+from .forms import CheckoutForm
+from .models import Address, Order, OrderItem
+from .store_settings import STORE_INFO
 
 
 @method_decorator(login_required, name="dispatch")

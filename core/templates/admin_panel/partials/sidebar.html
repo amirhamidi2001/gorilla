@@ -1,0 +1,119 @@
+{% load admin_extras %}
+{% with url_name=request.resolver_match.url_name %}
+<aside class="ap-sidebar" id="ap-sidebar">
+  <div class="ap-sidebar-brand">
+    <span class="ap-logo-dot"><i class="bi bi-shield-lock"></i></span>
+    پنل مدیریت گوریلا
+  </div>
+
+  <nav>
+    <div class="ap-nav-section">
+      <a href="{% url 'admin_panel:dashboard' %}" class="ap-nav-link {% if url_name == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2"></i> داشبورد
+      </a>
+    </div>
+
+    {% if perms.shop.view_product or perms.shop.view_category %}
+    <div class="ap-nav-section">
+      <div class="ap-nav-section-title">فروشگاه</div>
+      {% if perms.shop.view_product %}
+      <a href="{% url 'admin_panel:product_list' %}" class="ap-nav-link {% if url_name in 'product_list,product_create,product_update' %}active{% endif %}">
+        <i class="bi bi-box-seam"></i> محصولات
+      </a>
+      {% endif %}
+      {% if perms.shop.view_category %}
+      <a href="{% url 'admin_panel:category_list' %}" class="ap-nav-link {% if url_name in 'category_list,category_create,category_update' %}active{% endif %}">
+        <i class="bi bi-tags"></i> دسته‌بندی‌ها
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if perms.order.view_order %}
+    <div class="ap-nav-section">
+      <div class="ap-nav-section-title">سفارش‌ها</div>
+      <a href="{% url 'admin_panel:order_list' %}" class="ap-nav-link {% if url_name == 'order_list' and not request.GET.status %}active{% endif %}">
+        <i class="bi bi-receipt"></i> همه سفارش‌ها
+      </a>
+      <a href="{% url 'admin_panel:order_list' %}?status=pending" class="ap-nav-link {% if request.GET.status == 'pending' %}active{% endif %}">
+        <i class="bi bi-hourglass-split"></i> در انتظار بررسی
+      </a>
+      <a href="{% url 'admin_panel:order_list' %}?status=processing" class="ap-nav-link {% if request.GET.status == 'processing' %}active{% endif %}">
+        <i class="bi bi-gear"></i> در حال پردازش
+      </a>
+      <a href="{% url 'admin_panel:order_list' %}?status=shipped" class="ap-nav-link {% if request.GET.status == 'shipped' %}active{% endif %}">
+        <i class="bi bi-truck"></i> ارسال شده
+      </a>
+      <a href="{% url 'admin_panel:order_list' %}?status=delivered" class="ap-nav-link {% if request.GET.status == 'delivered' %}active{% endif %}">
+        <i class="bi bi-check-circle"></i> تحویل داده شده
+      </a>
+      <a href="{% url 'admin_panel:order_list' %}?status=cancelled" class="ap-nav-link {% if request.GET.status == 'cancelled' %}active{% endif %}">
+        <i class="bi bi-x-circle"></i> لغو شده
+      </a>
+    </div>
+    {% endif %}
+
+    {% if perms.accounts.view_user %}
+    <div class="ap-nav-section">
+      <div class="ap-nav-section-title">کاربران</div>
+      <a href="{% url 'admin_panel:user_list' %}" class="ap-nav-link {% if url_name == 'user_list' %}active{% endif %}">
+        <i class="bi bi-people"></i> کاربران
+      </a>
+      <a href="{% url 'admin_panel:user_list' %}?role=staff" class="ap-nav-link {% if request.GET.role == 'staff' %}active{% endif %}">
+        <i class="bi bi-person-badge"></i> مدیران
+      </a>
+    </div>
+    {% endif %}
+
+    {% if perms.blog.view_post or perms.blog.view_comment %}
+    <div class="ap-nav-section">
+      <div class="ap-nav-section-title">وبلاگ</div>
+      {% if perms.blog.view_post %}
+      <a href="{% url 'admin_panel:post_list' %}" class="ap-nav-link {% if url_name in 'post_list,post_create,post_update' %}active{% endif %}">
+        <i class="bi bi-file-earmark-text"></i> مقالات
+      </a>
+      <a href="{% url 'admin_panel:tag_list' %}" class="ap-nav-link {% if url_name == 'tag_list' %}active{% endif %}">
+        <i class="bi bi-tag"></i> برچسب‌ها
+      </a>
+      {% endif %}
+      {% if perms.blog.view_comment %}
+      <a href="{% url 'admin_panel:comment_list' %}" class="ap-nav-link {% if url_name == 'comment_list' %}active{% endif %}">
+        <i class="bi bi-chat-dots"></i> نظرات
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if perms.website.view_contact or perms.website.view_newsletter %}
+    <div class="ap-nav-section">
+      <div class="ap-nav-section-title">ارتباطات</div>
+      {% if perms.website.view_contact %}
+      <a href="{% url 'admin_panel:contact_list' %}" class="ap-nav-link {% if url_name in 'contact_list,contact_detail' %}active{% endif %}">
+        <i class="bi bi-envelope"></i> پیام‌های تماس
+      </a>
+      {% endif %}
+      {% if perms.website.view_newsletter %}
+      <a href="{% url 'admin_panel:newsletter_list' %}" class="ap-nav-link {% if url_name == 'newsletter_list' %}active{% endif %}">
+        <i class="bi bi-megaphone"></i> Newsletter
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="ap-nav-section">
+      <div class="ap-nav-section-title">سیستم</div>
+      <a href="{% url 'admin_panel:settings' %}" class="ap-nav-link {% if url_name == 'settings' %}active{% endif %}">
+        <i class="bi bi-gear-wide-connected"></i> تنظیمات
+      </a>
+      {% if request.user.is_superuser %}
+      <a href="{% url 'admin_panel:audit_log' %}" class="ap-nav-link {% if url_name == 'audit_log' %}active{% endif %}">
+        <i class="bi bi-clock-history"></i> لاگ فعالیت‌ها
+      </a>
+      {% endif %}
+      <a href="{% url 'admin_panel:logout' %}" class="ap-nav-link">
+        <i class="bi bi-box-arrow-left"></i> خروج
+      </a>
+    </div>
+  </nav>
+</aside>
+{% endwith %}

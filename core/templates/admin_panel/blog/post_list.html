@@ -1,0 +1,67 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}مقالات{% endblock %}
+{% block page_title %}مقالات{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / وبلاگ / مقالات{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-filter-bar">
+    <form method="get" style="display:flex; gap:10px; flex:1;">
+      <input type="text" name="q" class="form-input" style="max-width:220px;" placeholder="جستجو در عنوان یا متن..." value="{{ request.GET.q }}">
+      <select name="status" class="form-select" onchange="this.form.submit()">
+        <option value="">همه</option>
+        <option value="published" {% if request.GET.status == "published" %}selected{% endif %}>منتشرشده</option>
+        <option value="draft" {% if request.GET.status == "draft" %}selected{% endif %}>پیش‌نویس</option>
+      </select>
+      <button type="submit" class="ap-btn ap-btn-outline ap-btn-sm">جستجو</button>
+    </form>
+    {% if perms.blog.add_post %}
+    <a href="{% url 'admin_panel:post_create' %}" class="ap-btn ap-btn-primary ap-btn-sm"><i class="bi bi-plus-lg"></i> ایجاد مقاله</a>
+    {% endif %}
+  </div>
+
+  {% if posts %}
+  <form method="post">
+    {% csrf_token %}
+    {% if perms.blog.publish_article %}
+    <div class="ap-filter-bar">
+      <button type="submit" name="bulk_action" value="publish" class="ap-btn ap-btn-outline ap-btn-sm">انتشار موارد انتخاب‌شده</button>
+      <button type="submit" name="bulk_action" value="draft" class="ap-btn ap-btn-outline ap-btn-sm">پیش‌نویس کردن</button>
+      {% if perms.blog.delete_post %}
+      <button type="submit" name="bulk_action" value="delete" class="ap-btn ap-btn-danger ap-btn-sm" data-ap-confirm="حذف موارد انتخاب‌شده غیرقابل بازگشت است.">حذف موارد انتخاب‌شده</button>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox" data-ap-select-all></th>
+            <th>عنوان</th><th>نویسنده</th><th>وضعیت</th><th>تاریخ انتشار</th><th>نظرات</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for post in posts %}
+          <tr>
+            <td><input type="checkbox" name="selected" value="{{ post.pk }}"></td>
+            <td>{{ post.title }}</td>
+            <td>{{ post.author.email }}</td>
+            <td>{% if post.status %}<span class="ap-badge ap-badge-success">منتشرشده</span>{% else %}<span class="ap-badge ap-badge-muted">پیش‌نویس</span>{% endif %}</td>
+            <td>{{ post.published_at|jalali|default:"-" }}</td>
+            <td>{{ post.comments_count|fadigits }}</td>
+            <td style="display:flex; gap:6px;">
+              {% if perms.blog.change_post %}<a href="{% url 'admin_panel:post_update' post.pk %}" class="ap-btn ap-btn-outline ap-btn-sm">ویرایش</a>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-file-earmark-text"></i>مقاله‌ای یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}

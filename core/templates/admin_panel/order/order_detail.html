@@ -1,0 +1,70 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}سفارش {{ order.order_number }}{% endblock %}
+{% block page_title %}سفارش #{{ order.order_number|fadigits }}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:order_list' %}">سفارش‌ها</a> / {{ order.order_number|fadigits }}{% endblock %}
+
+{% block content %}
+<div class="ap-section-grid">
+  <div class="ap-card">
+    <div class="ap-card-header"><h2 class="ap-card-title">اقلام سفارش</h2></div>
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <thead><tr><th>محصول</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product_name }}</td>
+            <td>{{ item.quantity|fadigits }}</td>
+            <td>{{ item.product_price|toman }}</td>
+            <td>{{ item.subtotal|toman }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="ap-card-body" style="border-top:1px solid var(--ap-border);">
+      <p>جمع جزء: {{ order.subtotal|toman }}</p>
+      <p>هزینه ارسال: {{ order.shipping_cost|toman }}</p>
+      <p><strong>جمع کل: {{ order.total|toman }}</strong></p>
+      {% if order.notes %}<p class="ap-text-muted">یادداشت: {{ order.notes }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="ap-card">
+    <div class="ap-card-header"><h2 class="ap-card-title">اطلاعات مشتری و ارسال</h2></div>
+    <div class="ap-card-body">
+      <p><strong>مشتری:</strong> {{ order.user.email }}</p>
+      <p><strong>گیرنده:</strong> {{ order.shipping_full_name }}</p>
+      <p><strong>تلفن:</strong> {{ order.shipping_phone|fadigits }}</p>
+      <p><strong>آدرس:</strong> {{ order.shipping_address_line1 }}, {{ order.shipping_city }}, {{ order.shipping_state }}</p>
+      <p><strong>کد پستی:</strong> {{ order.shipping_postal_code|fadigits }}</p>
+      <p><strong>تاریخ ثبت:</strong> {{ order.created_date|jalali }}</p>
+
+      {% if order.payment_receipt %}
+      <p><strong>رسید پرداخت:</strong></p>
+      <img src="{{ order.payment_receipt.url }}" style="max-width:100%; border-radius:8px; border:1px solid var(--ap-border);">
+      {% endif %}
+    </div>
+
+    {% if perms.order.change_order_status %}
+    <div class="ap-card-body" style="border-top:1px solid var(--ap-border);">
+      <h3 style="font-size:13.5px; margin-bottom:10px;">تغییر وضعیت سفارش</h3>
+      <form method="post" action="{% url 'admin_panel:order_change_status' order.pk %}">
+        {% csrf_token %}
+        <div class="ap-form-row">
+          {{ status_form.status }}
+        </div>
+        <button type="submit" class="ap-btn ap-btn-primary" style="width:100%;justify-content:center;"
+                data-ap-confirm="آیا از تغییر وضعیت سفارش مطمئن هستید؟">
+          به‌روزرسانی وضعیت
+        </button>
+      </form>
+      {% if not request.user.is_superuser %}
+      <p class="ap-help-text">توجه: فقط مسیر مجاز وضعیت سفارش قابل انتخاب است.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

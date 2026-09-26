@@ -1,5 +1,6 @@
 from django import forms
-from .models import Order, Address
+
+from .models import Address, Order
 
 
 class CheckoutForm(forms.ModelForm):

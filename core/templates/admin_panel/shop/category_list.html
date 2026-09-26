@@ -1,0 +1,43 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}دسته‌بندی‌ها{% endblock %}
+{% block page_title %}دسته‌بندی‌ها{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / فروشگاه / دسته‌بندی‌ها{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-filter-bar" style="justify-content:flex-end;">
+    {% if perms.shop.add_category %}
+    <a href="{% url 'admin_panel:category_create' %}" class="ap-btn ap-btn-primary ap-btn-sm"><i class="bi bi-plus-lg"></i> افزودن دسته‌بندی</a>
+    {% endif %}
+  </div>
+  {% if categories %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>نام</th><th>والد</th><th>وضعیت</th><th>تعداد محصولات</th><th></th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>{{ c.parent.name|default:"-" }}</td>
+          <td>{% if c.is_active %}<span class="ap-badge ap-badge-success">فعال</span>{% else %}<span class="ap-badge ap-badge-muted">غیرفعال</span>{% endif %}</td>
+          <td>{{ c.products.count }}</td>
+          <td style="display:flex; gap:6px;">
+            {% if perms.shop.change_category %}<a href="{% url 'admin_panel:category_update' c.pk %}" class="ap-btn ap-btn-outline ap-btn-sm">ویرایش</a>{% endif %}
+            {% if perms.shop.delete_category %}
+            <form method="post" action="{% url 'admin_panel:category_delete' c.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="ap-btn ap-btn-danger ap-btn-sm" data-ap-confirm="حذف دسته‌بندی «{{ c.name }}» غیرقابل بازگشت است.">حذف</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-tags"></i>دسته‌بندی‌ای یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}نظرات{% endblock %}
+{% block page_title %}نظرات{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / وبلاگ / نظرات{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-filter-bar">
+    <a href="?status=pending" class="ap-btn ap-btn-sm {% if request.GET.status == 'pending' %}ap-btn-primary{% else %}ap-btn-outline{% endif %}">در انتظار تأیید</a>
+    <a href="?status=approved" class="ap-btn ap-btn-sm {% if request.GET.status == 'approved' %}ap-btn-primary{% else %}ap-btn-outline{% endif %}">تأییدشده</a>
+    <a href="{% url 'admin_panel:comment_list' %}" class="ap-btn ap-btn-sm {% if not request.GET.status %}ap-btn-primary{% else %}ap-btn-outline{% endif %}">همه</a>
+  </div>
+
+  {% if comments %}
+  <form method="post">
+    {% csrf_token %}
+    {% if perms.blog.approve_comment %}
+    <div class="ap-filter-bar">
+      <button type="submit" name="bulk_action" value="approve" class="ap-btn ap-btn-outline ap-btn-sm">تأیید موارد انتخاب‌شده</button>
+      <button type="submit" name="bulk_action" value="reject" class="ap-btn ap-btn-outline ap-btn-sm">رد موارد انتخاب‌شده</button>
+      {% if perms.blog.delete_comment %}
+      <button type="submit" name="bulk_action" value="delete" class="ap-btn ap-btn-danger ap-btn-sm" data-ap-confirm="حذف نظرات انتخاب‌شده غیرقابل بازگشت است.">حذف موارد انتخاب‌شده</button>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <thead><tr><th><input type="checkbox" data-ap-select-all></th><th>نویسنده</th><th>مقاله</th><th>متن</th><th>وضعیت</th><th>تاریخ</th></tr></thead>
+        <tbody>
+          {% for comment in comments %}
+          <tr>
+            <td><input type="checkbox" name="selected" value="{{ comment.pk }}"></td>
+            <td>{{ comment.name }}</td>
+            <td>{{ comment.post.title }}</td>
+            <td style="max-width:280px; white-space:normal;">{{ comment.comment|truncatechars:120 }}</td>
+            <td>{% if comment.approved %}<span class="ap-badge ap-badge-success">تأییدشده</span>{% else %}<span class="ap-badge ap-badge-warning">در انتظار</span>{% endif %}</td>
+            <td>{{ comment.created_at|jalali }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </form>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-chat-dots"></i>نظری یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}

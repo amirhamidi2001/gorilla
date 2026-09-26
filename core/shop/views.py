@@ -1,12 +1,11 @@
-from django.views.generic.list import ListView
-from django.views.generic.detail import DetailView
-
-from django.shortcuts import redirect
 from django.contrib import messages
 from django.core.exceptions import FieldError
+from django.shortcuts import redirect
+from django.views.generic.detail import DetailView
+from django.views.generic.list import ListView
 
-from .models import Product, Category, Brand, Wishlist
 from .forms import ReviewForm
+from .models import Brand, Category, Product, Wishlist
 
 
 class ProductListView(ListView):

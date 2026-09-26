@@ -1,19 +1,18 @@
-from django.views.generic.base import View
-from django.views.generic import DetailView, ListView
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.utils.decorators import method_decorator
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth import update_session_auth_hash
-from django.db.models import Prefetch, Count
-from django.http import JsonResponse
-
-from shop.models import Wishlist, Product
 from accounts.models import Profile
+from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.db.models import Count, Prefetch
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.decorators import method_decorator
+from django.views.generic import DetailView, ListView
+from django.views.generic.base import View
 from order.models import Order, OrderItem
+from shop.models import Product, Wishlist
 
-from .forms import PersonalInfoForm, ChangePasswordForm
+from .forms import ChangePasswordForm, PersonalInfoForm
 
 
 class DashboardAddressesView(LoginRequiredMixin, DetailView):

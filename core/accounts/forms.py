@@ -10,7 +10,6 @@ from django.utils.translation import gettext_lazy as _
 
 from .models import Profile
 
-
 User = get_user_model()
 
 

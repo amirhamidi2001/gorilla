@@ -1,5 +1,5 @@
-from django.db import models
 from django.contrib.auth import get_user_model
+from django.db import models
 from django.urls import reverse
 from taggit.managers import TaggableManager
 
@@ -50,6 +50,9 @@ class Post(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+        permissions = [
+            ("publish_article", "می‌تواند مقاله را منتشر کند"),
+        ]
 
     def __str__(self):
         """Returns the string representation of the post title."""
@@ -72,6 +75,11 @@ class Comment(models.Model):
     comment = models.TextField()
     approved = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        permissions = [
+            ("approve_comment", "می‌تواند نظرات را تأیید یا رد کند"),
+        ]
 
     def __str__(self):
         """Returns a readable string representation of the comment."""

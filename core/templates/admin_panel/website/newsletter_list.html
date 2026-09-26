@@ -1,0 +1,29 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras %}
+{% block title %}Newsletter{% endblock %}
+{% block page_title %}مشترکین خبرنامه{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / ارتباطات / Newsletter{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <form class="ap-filter-bar" method="get">
+    <input type="text" name="q" class="form-input" style="max-width:240px;" placeholder="جستجوی ایمیل..." value="{{ request.GET.q }}">
+    <button type="submit" class="ap-btn ap-btn-outline ap-btn-sm">جستجو</button>
+  </form>
+  {% if subscribers %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>ایمیل</th></tr></thead>
+      <tbody>
+        {% for s in subscribers %}
+        <tr><td dir="ltr">{{ s.email }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-megaphone"></i>مشترکی یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}
