@@ -148,16 +148,14 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = "static/"
-STARTC_ROOT = "static/"
-STATICFILES_DIRS = [
-    BASE_DIR / "staticfiles",
-]
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "static_root"
+STATICFILES_DIRS = [BASE_DIR / "staticfiles"]
 
 # Media files (Images)
 # Serving files uploaded by a user during development
-MEDIA_URL = "media/"
-MEDIA_ROOT = "media/"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -242,3 +240,6 @@ X_FRAME_OPTIONS = "DENY"
 
 # Admin panel login accounts get a shorter idle session than the public site.
 SESSION_COOKIE_AGE = config("SESSION_COOKIE_AGE", default=60 * 60 * 24 * 7, cast=int)
+
+# SECURE_PROXY_SSL_HEADER
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
