@@ -1,10 +1,10 @@
 version: "3.9"
 services:
-  goriila:
+  gorilla:
     build:
       context: .
       dockerfile: dockerfiles/dev/django/Dockerfile
-    container_name: goriila
+    container_name: gorilla
     volumes:
       - .:/usr/src/app
     ports:

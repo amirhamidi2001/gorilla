@@ -1,10 +1,10 @@
-# Goriila
+# Gorilla
 
-[Goriila](https://goriilashop.com) is a **Django-based e-commerce platform** with features for shopping, blogging, user management, order processing, and more. It comes with an admin dashboard, cart management, and a responsive website interface.
+[Gorilla](https://gorillagym.ir) is a **Django-based e-commerce platform** with features for shopping, blogging, user management, order processing, and more. It comes with an admin dashboard, cart management, and a responsive website interface.
 
 ## Live Demo
 
-🌐 Access the live site here: [https://goriilashop.com](https://goriilashop.com)
+🌐 Access the live site here: [https://gorillagym.ir](https://gorillagym.ir)
 
 ## Features
 
@@ -51,8 +51,8 @@ core/
 
 ```bash
 # Clone the repository
-git clone https://github.com/Amirhamidi2001/goriila.git
-cd goriila
+git clone https://github.com/Amirhamidi2001/gorilla.git
+cd gorilla
 
 # Create virtual environment
 python -m venv venv

@@ -21,38 +21,38 @@
 
 /* Global Colors - The following color variables are used throughout the website. Updating them here will change the color scheme of the entire website */
 :root { 
-  --background-color: #000010; /* Background color for the entire website, including individual sections */
-  --default-color: #ffeeff; /* Default color used for the majority of the text content across the entire website */
-  --heading-color: #00ffff; /* Color for headings, subheadings and title throughout the website */
-  --accent-color: #1E90FF; /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
-  --surface-color: #000000; /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
-  --contrast-color: #ffffff; /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
+  --background-color: #ffffff; /* Background color for the entire website, including individual sections */
+  --default-color: #020617; /* Default color used for the majority of the text content across the entire website */
+  --heading-color: #38bdf8; /* Color for headings, subheadings and title throughout the website */
+  --accent-color: #0284c7; /* Accent color that represents your brand on the website. It's used for buttons, links, and other elements that need to stand out */
+  --surface-color: #f0f9ff; /* The surface color is used as a background of boxed elements within sections, such as cards, icon boxes, or other elements that require a visual separation from the global background. */
+  --contrast-color: #f0f9ff; /* Contrast color for text, ensuring readability against backgrounds of accent, heading, or default colors. */
 }
 
 /* Nav Menu Colors - The following color variables are used specifically for the navigation menu. They are separate from the global colors to allow for more customization options */
 :root {
   --nav-color: rgba(255, 255, 255, 0.8);  /* The default color of the main navmenu links */
-  --nav-hover-color: #ffffff; /* Applied to main navmenu links when they are hovered over or active */
-  --nav-mobile-background-color: #ffffff; /* Used as the background color for mobile navigation menu */
-  --nav-dropdown-background-color: #ffffff; /* Used as the background color for dropdown items that appear when hovering over primary navigation items */
-  --nav-dropdown-color: #444444; /* Used for navigation links of the dropdown items in the navigation menu. */
-  --nav-dropdown-hover-color: #252223; /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
+  --nav-hover-color: #f0f9ff; /* Applied to main navmenu links when they are hovered over or active */
+  --nav-mobile-background-color: #f0f9ff; /* Used as the background color for mobile navigation menu */
+  --nav-dropdown-background-color: #f0f9ff; /* Used as the background color for dropdown items that appear when hovering over primary navigation items */
+  --nav-dropdown-color: #020617; /* Used for navigation links of the dropdown items in the navigation menu. */
+  --nav-dropdown-hover-color: #0284c7; /* Similar to --nav-hover-color, this color is applied to dropdown navigation links when they are hovered over. */
 }
 
 /* Color Presets - These classes override global colors when applied to any section or element, providing reuse of the sam color scheme. */
 
 .light-background {
   --background-color: #f6f6f6;
-  --surface-color: #ffffff;
+  --surface-color: #f0f9ff;
 }
 
 .dark-background {
-  --background-color: #000000;
-  --default-color: #ffffff;
-  --heading-color: #ffffff;
-  --accent-color: #ffffff;
+  --background-color: #020617;
+  --default-color: #f0f9ff;
+  --heading-color: #f0f9ff;
+  --accent-color: #f0f9ff;
   --surface-color: #232424;
-  --contrast-color: #ffffff;
+  --contrast-color: #f0f9ff;
 }
 
 /* Smooth scroll */
@@ -174,7 +174,7 @@ h6 {
 .php-email-form .error-message {
   display: none;
   background: #df1529;
-  color: #ffffff;
+  color: #f0f9ff;
   text-align: left;
   padding: 15px;
   margin-bottom: 24px;
@@ -183,7 +183,7 @@ h6 {
 
 .php-email-form .sent-message {
   display: none;
-  color: #ffffff;
+  color: #f0f9ff;
   background: #059652;
   text-align: center;
   padding: 15px;
@@ -1703,7 +1703,7 @@ h6 {
   position: fixed;
   top: calc(50% - 30px);
   left: calc(50% - 30px);
-  border: 6px solid #ffffff;
+  border: 6px solid #f0f9ff;
   border-color: var(--accent-color) transparent var(--accent-color) transparent;
   border-radius: 50%;
   width: 60px;
@@ -1767,7 +1767,7 @@ h6 {
 # Global Page Titles & Breadcrumbs
 --------------------------------------------------------------*/
 .page-title {
-  color: #00ffff;
+  color: var(--default-color);
   background-color: var(--background-color);
   padding: 25px 0;
   position: relative;
@@ -2272,7 +2272,7 @@ section,
   border-radius: 12px;
   min-height: 500px;
   overflow: hidden;
-  background-color: #000000;
+  background-color: #f8f5ff;
   transition: all 0.4s ease;
 }
 
@@ -2337,7 +2337,7 @@ section,
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 20px;
-  color: #00ffff;
+  color: var(--heading-color);
 }
 
 .promo-cards .category-featured .category-content p {
@@ -2372,19 +2372,19 @@ section,
 }
 
 .promo-cards .category-card.cat-men {
-  background-color: #000;
+  background-color: #e6f4ff;
 }
 
 .promo-cards .category-card.cat-kids {
-  background-color: #000;
+  background-color: #fff4e6;
 }
 
 .promo-cards .category-card.cat-cosmetics {
-  background-color: #000;
+  background-color: #ffe6eb;
 }
 
 .promo-cards .category-card.cat-accessories {
-  background-color: #000;
+  background-color: #e6ffe8;
 }
 
 .promo-cards .category-card:hover {
@@ -2441,7 +2441,7 @@ section,
   font-size: 1.4rem;
   font-weight: 700;
   margin-bottom: 10px;
-  color: #00ffff;
+  color: var(--heading-color);
 }
 
 .promo-cards .category-card .category-content p {
@@ -2580,10 +2580,10 @@ section,
   top: 20px;
   left: 20px;
   z-index: 2;
-  background-color: rgba(34, 34, 34, 0.13);
-  color: var(--heading-color);
-  font-size: 0.85rem;
-  font-weight: 600;
+  background-color: var(--heading-color);
+  color: var(--contrast-color);
+  font-size: 0.75rem;
+  font-weight: 500;
   font-family: var(--heading-font);
   padding: 0.4em 1em;
   border-radius: 0;
@@ -2615,7 +2615,7 @@ section,
   width: 40px;
   height: 40px;
   border: none;
-  background-color: rgba(34, 34, 34, 0.13);
+  background-color: var(--contrast-color);
   color: var(--heading-color);
   border-radius: 10px;
   display: flex;
@@ -2628,12 +2628,12 @@ section,
 }
 
 .best-sellers .action-btn:hover {
-  background-color: rgba(34, 34, 34, 0.13);
+  background-color: var(--heading-color);
   color: var(--contrast-color);
 }
 
 .best-sellers .action-btn.active {
-  background-color: rgba(34, 34, 34, 0.13);
+  background-color: var(--accent-color);
   color: var(--contrast-color);
 }
 
@@ -2643,7 +2643,7 @@ section,
   left: 20px;
   right: 20px;
   padding: 12px 24px;
-  background-color: rgba(34, 34, 34, 0.13);
+  background-color: var(--contrast-color);
   color: var(--heading-color);
   border: 1px solid color-mix(in srgb, var(--default-color), transparent 90%);
   font-weight: 500;
@@ -2658,7 +2658,7 @@ section,
 }
 
 .best-sellers .cart-btn:hover {
-  background-color: rgba(0, 255, 255, 0.13);
+  background-color: var(--heading-color);
   color: var(--contrast-color);
   border-color: var(--heading-color);
 }
@@ -3350,14 +3350,14 @@ section,
 
 .call-to-action .product-showcase .product-image img {
   width: 100%;
-  height: 200px;
+  height: 180px;
   object-fit: cover;
   border-radius: 12px;
 }
 
 @media (max-width: 768px) {
   .call-to-action .product-showcase .product-image img {
-    height: 200px;
+    height: 150px;
   }
 }
 
@@ -3704,7 +3704,6 @@ section,
   font-weight: 600;
   color: var(--heading-color);
 }
-
 
 .product-details .product-details .availability-status .quantity-left {
   font-size: 0.875rem;
@@ -7362,7 +7361,7 @@ section,
   left: -32px;
   width: 32px;
   height: 32px;
-  background-color: #ffffff;
+  background-color: #f0f9ff;
   border: 2px solid #e5e7eb;
   border-radius: 50%;
   display: flex;
@@ -7389,18 +7388,18 @@ section,
 .account .content-area .orders-grid .order-card .tracking-info .tracking-timeline .timeline-item .timeline-content p {
   margin: 0 0 4px;
   font-size: 14px;
-  color: color-mix(in srgb, #000, transparent 30%);
+  color: color-mix(in srgb, var(--default-color), transparent 30%);
 }
 
 .account .content-area .orders-grid .order-card .tracking-info .tracking-timeline .timeline-item .timeline-content .timeline-date {
   font-size: 13px;
-  color: color-mix(in srgb, #000, transparent 40%);
+  color: color-mix(in srgb, var(--default-color), transparent 40%);
 }
 
 .account .content-area .orders-grid .order-card .tracking-info .tracking-timeline .timeline-item .timeline-content .shipping-info {
   margin-top: 8px;
   padding: 8px 12px;
-  background-color: #ffffff;
+  background-color: #f0f9ff;
   border-radius: 8px;
   font-size: 13px;
 }
@@ -7463,7 +7462,7 @@ section,
 .account .content-area .orders-grid .order-card .order-details .details-content .detail-section .info-grid .info-item .label {
   display: block;
   font-size: 13px;
-  color: color-mix(in srgb, #000, transparent 40%);
+  color: color-mix(in srgb, var(--default-color), transparent 40%);
   margin-bottom: 4px;
 }
 
@@ -7478,7 +7477,7 @@ section,
   align-items: center;
   gap: 16px;
   padding: 16px;
-  background-color: #ffffff;
+  background-color: #f0f9ff;
   border-radius: 12px;
   margin-bottom: 12px;
 }
@@ -7509,7 +7508,7 @@ section,
   display: flex;
   gap: 12px;
   font-size: 13px;
-  color: color-mix(in srgb, #000, transparent 40%);
+  color: color-mix(in srgb, var(--default-color), transparent 40%);
 }
 
 .account .content-area .orders-grid .order-card .order-details .details-content .detail-section .order-items .item .item-price {
@@ -7519,7 +7518,7 @@ section,
 }
 
 .account .content-area .orders-grid .order-card .order-details .details-content .detail-section .price-breakdown {
-  background-color: #ffffff;
+  background-color: #f0f9ff;
   border-radius: 12px;
   padding: 16px;
 }
@@ -7532,7 +7531,7 @@ section,
 }
 
 .account .content-area .orders-grid .order-card .order-details .details-content .detail-section .price-breakdown .price-row:not(.total) {
-  color: color-mix(in srgb, #000, transparent 30%);
+  color: color-mix(in srgb, var(--default-color), transparent 30%);
 }
 
 .account .content-area .orders-grid .order-card .order-details .details-content .detail-section .price-breakdown .price-row.total {
@@ -7544,7 +7543,7 @@ section,
 }
 
 .account .content-area .orders-grid .order-card .order-details .details-content .detail-section .address-info {
-  background-color: #ffffff;
+  background-color: #f0f9ff;
   border-radius: 12px;
   padding: 16px;
 }
@@ -7839,7 +7838,7 @@ section,
 
 .account .wishlist-grid .wishlist-card .wishlist-image .btn-remove:hover {
   background-color: #ef4444;
-  color: #ffffff;
+  color: #f0f9ff;
 }
 
 .account .wishlist-grid .wishlist-card .wishlist-image .sale-badge,
@@ -8346,7 +8345,7 @@ section,
   height: 40px;
   padding: 0 20px;
   background-color: #ef4444;
-  color: #ffffff;
+  color: #f0f9ff;
   border: none;
   border-radius: 10px;
   font-size: 14px;
@@ -12545,7 +12544,7 @@ section,
   box-shadow: 0 0 2px rgba(0, 0, 0, 0.3);
 }
 
-.color-filter-widget .color-filter-content .color-options .color-option .form-check-input:checked~.form-check-label .color-swatch[style*="background-color: #ffffff"]::after {
+.color-filter-widget .color-filter-content .color-options .color-option .form-check-input:checked~.form-check-label .color-swatch[style*="background-color: #f0f9ff"]::after {
   background-color: var(--accent-color);
 }
 
@@ -12579,7 +12578,7 @@ section,
   border-color: var(--accent-color);
 }
 
-.color-filter-widget .color-filter-content .color-options .color-option .color-swatch[style*="background-color: #ffffff"] {
+.color-filter-widget .color-filter-content .color-options .color-option .color-swatch[style*="background-color: #f0f9ff"] {
   border: 1px solid #e0e0e0;
 }
 
