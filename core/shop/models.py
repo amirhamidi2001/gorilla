@@ -5,8 +5,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
-from imagekit.models import ProcessedImageField
-from imagekit.processors import ResizeToFill
+from imagekit.models import ImageSpecField, ProcessedImageField
+from imagekit.processors import ResizeToFill, ResizeToFit
 
 User = get_user_model()
 
@@ -145,6 +145,46 @@ class Product(models.Model):
         blank=True,
         null=True,
     )
+    # Down-scaled copies generated on first use (no DB column / migration), so
+    # pages never ship a multi-megapixel upload to a ~100-300px card. Templates
+    # use `srcset` / `hologram_srcset` and let the browser pick the right width.
+    t120 = ImageSpecField(source="image", processors=[ResizeToFit(120)], format="WEBP", options={"quality": 80})
+    t180 = ImageSpecField(source="image", processors=[ResizeToFit(180)], format="WEBP", options={"quality": 80})
+    t240 = ImageSpecField(source="image", processors=[ResizeToFit(240)], format="WEBP", options={"quality": 80})
+    t360 = ImageSpecField(source="image", processors=[ResizeToFit(360)], format="WEBP", options={"quality": 80})
+    thumb = ImageSpecField(source="image", processors=[ResizeToFit(480)], format="WEBP", options={"quality": 82})
+    medium = ImageSpecField(source="image", processors=[ResizeToFit(800)], format="WEBP", options={"quality": 85})
+    h120 = ImageSpecField(source="hologram", processors=[ResizeToFit(120)], format="WEBP", options={"quality": 80})
+    h180 = ImageSpecField(source="hologram", processors=[ResizeToFit(180)], format="WEBP", options={"quality": 80})
+    h240 = ImageSpecField(source="hologram", processors=[ResizeToFit(240)], format="WEBP", options={"quality": 80})
+    h360 = ImageSpecField(source="hologram", processors=[ResizeToFit(360)], format="WEBP", options={"quality": 80})
+
+    @property
+    def srcset(self):
+        """`srcset` value for the main product image (120/240/360/480 px)."""
+        if not self.image:
+            return ""
+        return ", ".join(
+            f"{getattr(self, n).url} {w}w"
+            for n, w in (("t120", 120), ("t180", 180), ("t240", 240), ("t360", 360), ("thumb", 480))
+        )
+
+    @property
+    def hologram_srcset(self):
+        """`srcset` value for the hologram image (120/240/360 px)."""
+        if not self.hologram:
+            return ""
+        return ", ".join(
+            f"{getattr(self, n).url} {w}w"
+            for n, w in (("h120", 120), ("h180", 180), ("h240", 240), ("h360", 360))
+        )
+
+    @property
+    def detail_srcset(self):
+        """`srcset` for the large product-detail image (480/800 px)."""
+        if not self.image:
+            return ""
+        return f"{self.thumb.url} 480w, {self.medium.url} 800w"
 
     especial = models.BooleanField(default=False)
     available = models.BooleanField(default=True)
@@ -225,6 +265,12 @@ class ProductImage(models.Model):
         format="JPEG",
         options={"quality": 90},
         processors=[ResizeToFill(800, 800)],
+    )
+    thumb = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(240)],
+        format="WEBP",
+        options={"quality": 80},
     )
 
     def __str__(self):

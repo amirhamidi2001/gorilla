@@ -11,7 +11,7 @@
             <!-- Side Post 1 -->
             <article class="post-item side-post" data-aos="fade-right" data-aos-delay="100">
               <div class="post-img">
-                <img src="{{ blog_hero.0.image.url }}" alt="{{ blog_hero.0.title }}" class="img-fluid" loading="lazy" />
+                <img src="{{ blog_hero.0.p600.url }}" srcset="{{ blog_hero.0.srcset }}" sizes="(max-width: 576px) 366px, 261px" alt="{{ blog_hero.0.title }}" class="img-fluid" loading="lazy" />
                 {% for category in blog_hero.0.category.all %}
                   <span class="category entertainment">{{ category.name }}</span>
                 {% endfor %}
@@ -29,7 +29,7 @@
             <!-- Side Post 2 -->
             <article class="post-item side-post" data-aos="fade-right" data-aos-delay="200">
               <div class="post-img">
-                <img src="{{ blog_hero.1.image.url }}" alt="{{ blog_hero.1.title }}" class="img-fluid" loading="lazy" />
+                <img src="{{ blog_hero.1.p600.url }}" srcset="{{ blog_hero.1.srcset }}" sizes="(max-width: 576px) 366px, 261px" alt="{{ blog_hero.1.title }}" class="img-fluid" loading="lazy" />
                 {% for category in blog_hero.1.category.all %}
                   <span class="category technology">{{ category.name }}</span>
                 {% endfor %}
@@ -50,7 +50,7 @@
         <div class="col-lg-6">
           <article class="post-item main-post" data-aos="fade-up">
             <div class="post-img">
-              <img src="{{ blog_hero.2.image.url }}" alt="{{ blog_hero.2.title }}" class="img-fluid" />
+              <img src="{{ blog_hero.2.p600.url }}" srcset="{{ blog_hero.2.srcset }}" sizes="(max-width: 576px) 366px, 546px" alt="{{ blog_hero.2.title }}" class="img-fluid" />
               {% for category in blog_hero.2.category.all %}
                 <span class="category business">{{ category.name }}</span>
               {% endfor %}
@@ -73,7 +73,7 @@
             <!-- Side Post 3 -->
             <article class="post-item side-post" data-aos="fade-left" data-aos-delay="100">
               <div class="post-img">
-                <img src="{{ blog_hero.3.image.url }}" alt="{{ blog_hero.3.title }}" class="img-fluid" loading="lazy" />
+                <img src="{{ blog_hero.3.p600.url }}" srcset="{{ blog_hero.3.srcset }}" sizes="(max-width: 576px) 366px, 261px" alt="{{ blog_hero.3.title }}" class="img-fluid" loading="lazy" />
                 {% for category in blog_hero.3.category.all %}
                   <span class="category lifestyle">{{ category.name }}</span>
                 {% endfor %}
@@ -91,7 +91,7 @@
             <!-- Side Post 4 -->
             <article class="post-item side-post" data-aos="fade-left" data-aos-delay="200">
               <div class="post-img">
-                <img src="{{ blog_hero.4.image.url }}" alt="{{ blog_hero.4.title }}" class="img-fluid" loading="lazy" />
+                <img src="{{ blog_hero.4.p600.url }}" srcset="{{ blog_hero.4.srcset }}" sizes="(max-width: 576px) 366px, 261px" alt="{{ blog_hero.4.title }}" class="img-fluid" loading="lazy" />
                 {% for category in blog_hero.4.category.all %}
                   <span class="category entertainment">{{ category.name }}</span>
                 {% endfor %}

@@ -42,7 +42,7 @@
               <!-- User Info -->
               <div class="user-info" data-aos="fade-right">
                 <div class="user-avatar">
-                  <img src="{{ profile.image.url }}" alt="Profile" loading="lazy" />
+                  <img src="{{ profile.avatar.url }}" alt="Profile" loading="lazy" />
                   <span class="status-badge"><i class="bi bi-shield-check"></i></span>
                 </div>
                 <h4>{{ profile.get_fullname }}</h4>
@@ -165,7 +165,7 @@
                         <div class="product-grid">
                           {% for item in order.items.all|slice:':3' %}
                             {% if item.product.image %}
-                              <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" loading="lazy" />
+                              <img src="{{ item.product.t120.url }}" srcset="{{ item.product.t120.url }} 120w, {{ item.product.t240.url }} 240w" sizes="100px" alt="{{ item.product_name }}" loading="lazy" />
                             {% endif %}
                           {% endfor %}
                           {% if order.items_count > 3 %}
@@ -337,7 +337,7 @@
                               {% for item in order.items.all %}
                                 <div class="item">
                                   {% if item.product.image %}
-                                    <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" loading="lazy" />
+                                    <img src="{{ item.product.t120.url }}" srcset="{{ item.product.t120.url }} 120w, {{ item.product.t240.url }} 240w" sizes="100px" alt="{{ item.product_name }}" loading="lazy" />
                                   {% else %}
                                     <img src="{% static 'assets/img/placeholder.webp' %}" alt="{{ item.product_name }}" loading="lazy" />
                                   {% endif %}

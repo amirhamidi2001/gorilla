@@ -6,7 +6,7 @@
       {% for product in best_products %}
         <div class="product-card">
           <div class="product-image">
-            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid" />
+            <img src="{{ product.t120.url }}" srcset="{{ product.srcset }}" sizes="(max-width: 576px) 70px, 85px" alt="{{ product.name }}" class="img-fluid" />
             <div class="product-badges">
               <span class="badge-sale">{{ product.stock }}</span>
             </div>

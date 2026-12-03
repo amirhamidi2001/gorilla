@@ -191,7 +191,7 @@
                     <div class="order-item">
                       <div class="order-item-image">
                         {% if item.product.image %}
-                          <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="img-fluid" />
+                          <img src="{{ item.product.t120.url }}" srcset="{{ item.product.t120.url }} 120w, {{ item.product.t240.url }} 240w" sizes="100px" alt="{{ item.product.name }}" class="img-fluid" />
                         {% else %}
                           <img src="{% static 'img/no-image.png' %}" alt="{{ item.product.name }}" class="img-fluid" />
                         {% endif %}

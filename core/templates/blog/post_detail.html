@@ -1,9 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load humanize %}
+{% load seo_tags %}
 {% block title %}
   {{ post.title }} | فروشگاه اینترنتی مکمل گوریلا
 {% endblock %}
+{% block meta_description %}{{ post.title|add:" - مقاله آموزشی بدنسازی، تغذیه و مکمل ورزشی در وبلاگ فروشگاه گوریلا"|truncatechars:158 }}{% endblock %}
+{% block structured_data %}{% jsonld_post post %}{% endblock %}
 {% block content %}
   <main class="main">
     <!-- Page Title -->
@@ -43,7 +46,7 @@
       <div class="container" data-aos="fade-up">
         <article class="article">
           <div class="hero-img" data-aos="zoom-in">
-            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="img-fluid" loading="lazy" />
+            <img src="{{ post.p600.url }}" srcset="{{ post.srcset }}" sizes="(max-width: 576px) 366px, 800px" alt="{{ post.title }}" class="img-fluid" loading="lazy" />
             <div class="meta-overlay">
               <div class="meta-categories">
                 {% for category in post.category.all %}
@@ -62,7 +65,7 @@
 
               <div class="author-info">
                 <div class="author-details">
-                  <img src="{{ post.author.user_profile.image.url }}" alt="Author" class="author-img" />
+                  <img src="{{ post.author.user_profile.avatar.url }}" alt="Author" class="author-img" />
                   <div class="info">
                     <h4>{{ post.author.user_profile.get_fullname }}</h4>
                   </div>

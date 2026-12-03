@@ -52,7 +52,7 @@
                       <div class="col-lg-6 col-12 mt-3 mt-lg-0 mb-lg-0 mb-3">
                         <div class="product-info d-flex align-items-center">
                           <div class="product-image">
-                            <img src="{{ item.product_obj.image.url }}" alt="{{ item.product_obj.name }}" class="img-fluid" loading="lazy" />
+                            <img src="{{ item.product_obj.t120.url }}" srcset="{{ item.product_obj.t120.url }} 120w, {{ item.product_obj.t240.url }} 240w" sizes="100px" alt="{{ item.product_obj.name }}" class="img-fluid" loading="lazy" />
                           </div>
                           <div class="product-details">
                             <a href="{{ item.product_obj.get_absolute_url }}"><h6 class="product-title">{{ item.product_obj.name }}</h6></a>
@@ -129,7 +129,7 @@
   </main>
 
   <!-- jQuery and AJAX script -->
-  <script src="{% static 'assets/vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
   <script>
     function removeProduct(product_id) {
       console.log(product_id)

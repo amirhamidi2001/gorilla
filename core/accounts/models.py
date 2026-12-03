@@ -5,6 +5,8 @@ from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
+from imagekit.models import ImageSpecField
+from imagekit.processors import ResizeToFill
 
 
 class UserType(models.IntegerChoices):
@@ -92,6 +94,12 @@ class Profile(models.Model):
     image = models.ImageField(
         upload_to="profiles/",
         default="profiles/default.webp",
+    )
+    avatar = ImageSpecField(
+        source="image",
+        processors=[ResizeToFill(120, 120)],
+        format="WEBP",
+        options={"quality": 80},
     )
     created_date = models.DateTimeField(auto_now_add=True)
     updated_date = models.DateTimeField(auto_now=True)

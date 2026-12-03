@@ -10,48 +10,83 @@
       {% endblock %}
     </title>
 
-    <meta name="description" content="خرید مکمل بدنسازی اصل از فروشگاه اینترنتی مکمل گوریلا با تضمین اصالت کالا، مشاوره تخصصی و ارسال سریع. عرضه برندهای معتبر ورزشی بایوتک سایتک ترک کیو‌اِن‌تی و هایپ با بهترین قیمت." />
+    {# Keep between 70 and 160 characters, most important info first. Override per page. #}
+    <meta name="description" content="{% block meta_description %}خرید مکمل بدنسازی اصل از فروشگاه گوریلا با تضمین اصالت کالا، مشاوره تخصصی و ارسال سریع. برندهای معتبر بایوتک، سایتک، ترک و QNT{% endblock %}" />
     <meta name="keywords" content="مکمل بدنسازی, خرید مکمل ورزشی, فروشگاه مکمل گوریلا, پروتئین وی, آمینو اسید" />
 
     <!-- Author -->
     <meta name="author" content="Amir Hamidi" />
 
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://gorillagym.ir/" />
+    <!-- Canonical URL (always the preferred host, per page) -->
+    <link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}" />
 
     <!-- Open Graph (OG) for Social Media -->
     <meta property="og:title" content="فروشگاه اینترنتی مکمل بدنسازی گوریلا" />
     <meta property="og:description" content="خرید مکمل بدنسازی اصل از فروشگاه گوریلا با مشاوره تخصصی و تضمین کیفیت. همراه شما در مسیر رشد و تناسب اندام." />
-    <meta property="og:image" content="https://gorillagym.ir/static/assets/img/product/product-1.webp" />
-    <meta property="og:url" content="https://gorillagym.ir/" />
+    <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'assets/img/og-image.webp' %}" />
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}" />
     <meta property="og:type" content="website" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="فروشگاه اینترنتی مکمل بدنسازی گوریلا" />
     <meta name="twitter:description" content="خرید مکمل بدنسازی اصل از گوریلا با تضمین کیفیت، مشاوره تخصصی و ارسال سریع." />
-    <meta name="twitter:description" content="خرید اینترنتی مکمل بدنسازی - خرید مکمل بدنسازی اصل - خرید آنلاین مکمل بدنسازی - فروشگاه آنلاین مکمل ورزشی  - خرید مکمل بدنسازی اورجینال - فروشگاه اینترنتی مکمل ورزشی" />
-    <meta name="twitter:image" content="https://gorillagym.ir/static/assets/img/product/product-1.webp" />
+    <meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'assets/img/og-image.webp' %}" />
 
     <!-- Favicons -->
     <link href="{% static 'favicon.ico' %}" rel="icon" />
     <link href="{% static 'assets/img/apple-touch-icon.png' %}" rel="apple-touch-icon" />
 
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet" />
+    <!-- Structured data (schema.org JSON-LD) -->
+    {% load seo_tags %}
+    {% jsonld_site %}
+    {% block structured_data %}{% endblock %}
 
-    <!-- Vendor CSS Files -->
-    <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet" />
-    <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet" />
-    <link href="{% static 'assets/vendor/swiper/swiper-bundle.min.css' %}" rel="stylesheet" />
-    <link href="{% static 'assets/vendor/aos/aos.css' %}" rel="stylesheet" />
-    <link href="{% static 'assets/vendor/glightbox/css/glightbox.min.css' %}" rel="stylesheet" />
-    <link href="{% static 'assets/vendor/drift-zoom/drift-basic.css' %}" rel="stylesheet" />
+    {% if GA_MEASUREMENT_ID %}
+      <!-- Google Analytics 4 -->
+      <script async src="https://www.googletagmanager.com/gtag/js?id={{ GA_MEASUREMENT_ID }}"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', '{{ GA_MEASUREMENT_ID }}');
+      </script>
+    {% endif %}
 
-    <!-- Main CSS File -->
-    <link href="{% static 'assets/css/main.css' %}" rel="stylesheet" />
+    <!--
+      Render-blocking CSS removal: the preloader overlay is styled inline so it
+      paints immediately and hides the page while the stylesheets below load in
+      the background (preload -> stylesheet swap). main.js removes it on window
+      "load", which fires only after those stylesheets have applied.
+    -->
+    <style>
+      html { background: #fff; }
+      #preloader { position: fixed; inset: 0; z-index: 999999; background: #fff; }
+      #preloader:before { content: ""; position: fixed; top: calc(50% - 30px); left: calc(50% - 30px); width: 60px; height: 60px; border: 6px solid #f0f9ff; border-color: #0284c7 transparent #0284c7 transparent; border-radius: 50%; animation: animate-preloader 1.5s linear infinite; }
+      @keyframes animate-preloader { to { transform: rotate(360deg); } }
+    </style>
+
+    <!-- Vendor CSS (jsDelivr CDN, pinned versions + SRI) -->
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" integrity="sha384-CK2SzKma4jA5H/MXDUU7i1TqZlCFaD4T01vtyDFvPlD97JQyS+IsSh1nI2EFbpyk" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" integrity="sha384-gAPqlBuTCdtVcYt9ocMOYWrnBZ4XSL6q+4eXqwNycOr4iFczhNKtnYhF3NEXJM51" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/css/glightbox.min.css" integrity="sha384-GPAzSuZc0kFvdIev6wm9zg8gnafE8tLso7rsAYQfc9hAdWCpOcpcNI5W9lWkYcsd" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" as="style" href="{% static 'assets/vendor/aos/aos.css' %}" onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" as="style" href="{% static 'assets/vendor/drift-zoom/drift-basic.min.css' %}" onload="this.onload=null;this.rel='stylesheet'" />
+
+    <!-- Main CSS File (minified; rebuild with scripts/build_assets.sh) -->
+    <link rel="preload" as="style" href="{% static 'assets/css/main.min.css' %}?v=2" onload="this.onload=null;this.rel='stylesheet'" />
+
+    <noscript>
+      <style>#preloader { display: none; }</style>
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+      <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet" />
+      <link href="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css" rel="stylesheet" />
+      <link href="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/css/glightbox.min.css" rel="stylesheet" />
+      <link href="{% static 'assets/vendor/aos/aos.css' %}" rel="stylesheet" />
+      <link href="{% static 'assets/vendor/drift-zoom/drift-basic.min.css' %}" rel="stylesheet" />
+      <link href="{% static 'assets/css/main.min.css' %}?v=2" rel="stylesheet" />
+    </noscript>
 
     <!--                          =======================================================
   * Template Name: Gorilla
@@ -63,6 +98,9 @@
   </head>
 
   <body class="index-page">
+    <!-- Preloader -->
+    <div id="preloader"></div>
+
     <header id="header" class="header sticky-top">
       <!-- Top Bar -->
       <div class="top-bar py-2">
@@ -351,22 +389,17 @@
     <!-- Scroll Top -->
     <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
 
-    <!-- Preloader -->
-    <div id="preloader"></div>
-
-    <!-- jQuery -->
-    <script src="{% static 'assets/vendor/jquery/jquery-3.7.1.min.js' %}"></script>
-
-    <!-- Vendor JS Files -->
-    <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-    <script src="{% static 'assets/vendor/php-email-form/validate.js' %}"></script>
-    <script src="{% static 'assets/vendor/swiper/swiper-bundle.min.js' %}"></script>
+    <!-- jQuery + vendor JS (jsDelivr CDN, pinned versions + SRI) -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="{% static 'assets/vendor/php-email-form/validate.min.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js" integrity="sha384-2UI1PfnXFjVMQ7/ZDEF70CR943oH3v6uZrFQGGqJYlvhh4g6z6uVktxYbOlAczav" crossorigin="anonymous"></script>
     <script src="{% static 'assets/vendor/aos/aos.js' %}"></script>
-    <script src="{% static 'assets/vendor/glightbox/js/glightbox.min.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/glightbox@3.3.1/dist/js/glightbox.min.js" integrity="sha384-MZZbZ6RXJudK43v1qY1zOWKOU2yfeBPatuFoKyHAaAgHTUZhwblRTc9CphTt4IGQ" crossorigin="anonymous"></script>
     <script src="{% static 'assets/vendor/drift-zoom/Drift.min.js' %}"></script>
-    <script src="{% static 'assets/vendor/purecounter/purecounter_vanilla.js' %}"></script>
+    <script src="{% static 'assets/vendor/purecounter/purecounter_vanilla.min.js' %}"></script>
 
-    <!-- Main JS File -->
-    <script src="{% static 'assets/js/main.js' %}"></script>
+    <!-- Main JS File (minified; rebuild with scripts/build_assets.sh) -->
+    <script src="{% static 'assets/js/main.min.js' %}?v=2"></script>
   </body>
 </html>

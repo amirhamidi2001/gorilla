@@ -39,7 +39,7 @@
               <!-- User Info -->
               <div class="user-info" data-aos="fade-right">
                 <div class="user-avatar">
-                  <img src="{{ profile.image.url }}" alt="Profile" loading="lazy" />
+                  <img src="{{ profile.avatar.url }}" alt="Profile" loading="lazy" />
                   <span class="status-badge"><i class="bi bi-shield-check"></i></span>
                 </div>
                 <h4>{{ profile.get_fullname }}</h4>
@@ -115,7 +115,7 @@
                         <!-- Wishlist Item -->
                         <div class="wishlist-card" data-aos="fade-up" data-aos-delay="200">
                           <div class="wishlist-image">
-                            <img src="{{ item.product.image.url }}" alt="Product" loading="lazy" />
+                            <img src="{{ item.product.t120.url }}" srcset="{{ item.product.t120.url }} 120w, {{ item.product.t240.url }} 240w" sizes="100px" alt="Product" loading="lazy" />
                             <form action="{% url 'dashboard:wishlist_delete' pk=item.pk %}" method="post">
                               {% csrf_token %}
                               <button class="btn-remove" type="submit" aria-label="Remove from wishlist"><i class="bi bi-trash"></i></button>
@@ -146,7 +146,7 @@
     <!-- /Account Section -->
   </main>
   <!-- jQuery and AJAX script -->
-  <script src="{% static 'assets/vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
   <script>
     function addToCart(product_id) {
       $.ajax({

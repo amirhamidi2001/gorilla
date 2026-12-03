@@ -15,7 +15,7 @@
           <div class="product-item">
             <div class="product-image">
               <div class="product-badge">{{ product.stock }}&nbsp;مانده</div>
-              <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid" loading="lazy" />
+              <img src="{{ product.t240.url }}" srcset="{{ product.srcset }}" sizes="(max-width: 576px) 320px, 243px" alt="{{ product.name }}" class="img-fluid" loading="lazy" />
               <div class="product-actions">
                 <button class="action-btn wishlist-btn"><i class="bi bi-heart"></i></button>
                 <button class="action-btn compare-btn"><i class="bi bi-arrow-left-right"></i></button>

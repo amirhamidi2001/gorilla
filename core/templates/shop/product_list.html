@@ -170,11 +170,11 @@
                     <div class="product-card" data-aos="zoom-in">
                       <div class="product-image">
                         {% if product.image %}
-                          <img src="{{ product.image.url }}" class="main-image img-fluid" alt="{{ product.name }}" />
+                          <img src="{{ product.t240.url }}" srcset="{{ product.srcset }}" sizes="(max-width: 576px) 95px, 221px" class="main-image img-fluid" alt="{{ product.name }}" />
                         {% endif %}
 
                         {% if product.hologram %}
-                          <img src="{{ product.hologram.url }}" class="hover-image img-fluid" alt="{{ product.name }}" />
+                          <img src="{{ product.h240.url }}" srcset="{{ product.hologram_srcset }}" sizes="(max-width: 576px) 105px, 243px" class="hover-image img-fluid" alt="{{ product.name }}" />
                         {% endif %}
                         <div class="product-overlay">
                           <div class="product-actions">
@@ -256,7 +256,7 @@
   </main>
 
   <!-- jQuery and AJAX script -->
-  <script src="{% static 'assets/vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
   <script>
     // A $( document ).ready() block.
     $(document).ready(function () {

@@ -46,13 +46,13 @@
             <div class="col-lg-4">
               <article>
                 <div class="post-img" style="height:250px; overflow:hidden;">
-                  <img src="{{ post.image.url }}" alt="{{ post.title }}" class="img-fluid" style="width:100%; height:100%; object-fit:cover; object-position:center;" />
+                  <img src="{{ post.p600.url }}" srcset="{{ post.srcset }}" sizes="(max-width: 576px) 366px, 356px" alt="{{ post.title }}" class="img-fluid" style="width:100%; height:100%; object-fit:cover; object-position:center;" />
                 </div>
 
                 <h2 class="title"><a href="{% url 'blog:post-detail' post.pk %}">{{ post.title }}</a></h2>
 
                 <div class="d-flex align-items-center">
-                  <img src="{{ post.author.user_profile.image.url }}" alt="{{ post.author.user_profile.get_fullname }}" class="img-fluid post-author-img flex-shrink-0" />
+                  <img src="{{ post.author.user_profile.avatar.url }}" alt="{{ post.author.user_profile.get_fullname }}" class="img-fluid post-author-img flex-shrink-0" />
                   <div class="post-meta">
                     <p class="post-author">{{ post.author.user_profile.get_fullname }}</p>
                     <p class="post-date">

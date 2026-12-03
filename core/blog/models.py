@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.db import models
 from django.urls import reverse
+from imagekit.models import ImageSpecField
+from imagekit.processors import ResizeToFit
 from taggit.managers import TaggableManager
 
 User = get_user_model()
@@ -34,6 +36,18 @@ class Post(models.Model):
     image = models.ImageField(
         upload_to="blog/", default="blog/default.webp", null=True, blank=True
     )
+    p200 = ImageSpecField(source="image", processors=[ResizeToFit(200)], format="WEBP", options={"quality": 80})
+    p300 = ImageSpecField(source="image", processors=[ResizeToFit(300)], format="WEBP", options={"quality": 80})
+    p600 = ImageSpecField(source="image", processors=[ResizeToFit(600)], format="WEBP", options={"quality": 80})
+    thumb = ImageSpecField(source="image", processors=[ResizeToFit(800)], format="WEBP", options={"quality": 82})
+
+    @property
+    def srcset(self):
+        """`srcset` value for the post image (300/600/800 px)."""
+        if not self.image:
+            return ""
+        return f"{self.p200.url} 200w, {self.p300.url} 300w, {self.p600.url} 600w, {self.thumb.url} 800w"
+
     video = models.FileField(
         upload_to="blog/videos/",
         null=True,

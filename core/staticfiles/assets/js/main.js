@@ -263,6 +263,9 @@
           const imageSrc = this.getAttribute('data-image');
 
           // Update main image src and zoom attribute
+          // Drop srcset/sizes, otherwise the browser keeps preferring them over the new src.
+          mainImage.removeAttribute('srcset');
+          mainImage.removeAttribute('sizes');
           mainImage.src = imageSrc;
           mainImage.setAttribute('data-zoom', imageSrc);
 

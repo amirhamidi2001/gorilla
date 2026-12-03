@@ -62,6 +62,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "website.middleware.CanonicalHostMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -84,6 +85,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "cart.context_processors.cart_processor",
                 "admin_panel.context_processors.admin_context",
+                "website.context_processors.site_settings",
             ],
         },
     },
@@ -148,7 +150,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = "/static/"
+# Set STATIC_URL to a CDN origin (e.g. "https://cdn.gorillagym.ir/static/") once a
+# CDN/pull-zone is in front of the static files; defaults to local serving.
+STATIC_URL = config("STATIC_URL", default="/static/")
 STATIC_ROOT = BASE_DIR / "static_root"
 STATICFILES_DIRS = [BASE_DIR / "staticfiles"]
 
@@ -243,3 +247,16 @@ SESSION_COOKIE_AGE = config("SESSION_COOKIE_AGE", default=60 * 60 * 24 * 7, cast
 
 # SECURE_PROXY_SSL_HEADER
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
+# ---------------------------------------------------------------------------
+# SEO / analytics
+# ---------------------------------------------------------------------------
+
+# Preferred host without scheme, e.g. "gorillagym.ir". When set, requests to any
+# other host (typically the "www." variant) get a 301 redirect to it.
+CANONICAL_HOST = config("CANONICAL_HOST", default="")
+
+# Google Analytics 4 measurement ID (e.g. "G-XXXXXXXXXX"). Tracking is only
+# rendered when this is set.
+GA_MEASUREMENT_ID = config("GA_MEASUREMENT_ID", default="")

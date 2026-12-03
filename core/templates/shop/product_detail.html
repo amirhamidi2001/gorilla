@@ -1,9 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load humanize %}
+{% load seo_tags %}
 {% block title %}
   {{ product.name }} | فروشگاه اینترنتی مکمل گوریلا
 {% endblock %}
+{% block meta_description %}{{ product.name|add:" - خرید اینترنتی اصل با تضمین اصالت کالا و ارسال سریع از فروشگاه مکمل گوریلا"|truncatechars:158 }}{% endblock %}
+{% block structured_data %}{% jsonld_product product %}{% endblock %}
 {% block content %}
   <main class="main">
     <!-- Page Title -->
@@ -34,7 +37,7 @@
             <div class="product-gallery">
               <div class="main-showcase">
                 <div class="image-zoom-container">
-                  <img src="{{ product.image.url }}" alt="Product Main" class="img-fluid main-product-image drift-zoom" id="main-product-image" data-zoom="{{ product.image.url }}" />
+                  <img src="{{ product.medium.url }}" srcset="{{ product.detail_srcset }}" sizes="(max-width: 576px) 366px, 641px" alt="{{ product.name }}" class="img-fluid main-product-image drift-zoom" id="main-product-image" data-zoom="{{ product.image.url }}" />
                   <div class="image-navigation">
                     <button class="nav-arrow prev-image image-nav-btn prev-image" type="button"><i class="bi bi-chevron-right"></i></button>
                     <button class="nav-arrow next-image image-nav-btn next-image" type="button"><i class="bi bi-chevron-left"></i></button>
@@ -43,17 +46,17 @@
               </div>
               <div class="thumbnail-grid">
                 <div class="thumbnail-wrapper thumbnail-item active" data-image="{{ product.image.url }}">
-                  <img src="{{ product.image.url }}" alt="View 1" class="img-fluid" />
+                  <img src="{{ product.t120.url }}" srcset="{{ product.t120.url }} 120w, {{ product.t240.url }} 240w" sizes="(max-width: 576px) 79px, 93px" alt="{{ product.name }}" class="img-fluid" />
                 </div>
                 {% if product.hologram %}
                   <div class="thumbnail-wrapper thumbnail-item" data-image="{{ product.hologram.url }}">
-                    <img src="{{ product.hologram.url }}" alt="Hologram" class="img-fluid" />
+                    <img src="{{ product.h120.url }}" srcset="{{ product.h120.url }} 120w, {{ product.h240.url }} 240w" sizes="(max-width: 576px) 79px, 93px" alt="Hologram" class="img-fluid" />
                   </div>
                 {% endif %}
 
                 {% for gallery_img in product.images.all %}
                   <div class="thumbnail-wrapper thumbnail-item" data-image="{{ gallery_img.image.url }}">
-                    <img src="{{ gallery_img.image.url }}" alt="{{ gallery_img.alt|default:product.name }}" class="img-fluid" />
+                    <img src="{{ gallery_img.thumb.url }}" alt="{{ gallery_img.alt|default:product.name }}" class="img-fluid" />
                   </div>
                 {% endfor %}
               </div>
@@ -365,7 +368,7 @@
   </main>
 
   <!-- jQuery and AJAX script -->
-  <script src="{% static 'assets/vendor/jquery/jquery-3.7.1.min.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
   <script>
     function removeProduct(product_id) {
       $.ajax({
