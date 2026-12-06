@@ -5,6 +5,8 @@ from imagekit.models import ImageSpecField
 from imagekit.processors import ResizeToFit
 from taggit.managers import TaggableManager
 
+from core.fields import WebPImageField
+
 User = get_user_model()
 
 
@@ -33,13 +35,33 @@ class Post(models.Model):
     author = models.ForeignKey(User, on_delete=models.CASCADE)
     status = models.BooleanField(default=0)
     content = models.TextField()
-    image = models.ImageField(
+    image = WebPImageField(
         upload_to="blog/", default="blog/default.webp", null=True, blank=True
     )
-    p200 = ImageSpecField(source="image", processors=[ResizeToFit(200)], format="WEBP", options={"quality": 80})
-    p300 = ImageSpecField(source="image", processors=[ResizeToFit(300)], format="WEBP", options={"quality": 80})
-    p600 = ImageSpecField(source="image", processors=[ResizeToFit(600)], format="WEBP", options={"quality": 80})
-    thumb = ImageSpecField(source="image", processors=[ResizeToFit(800)], format="WEBP", options={"quality": 82})
+    p200 = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(200)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    p300 = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(300)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    p600 = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(600)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    thumb = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(800)],
+        format="WEBP",
+        options={"quality": 82},
+    )
 
     @property
     def srcset(self):

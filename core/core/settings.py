@@ -260,3 +260,38 @@ CANONICAL_HOST = config("CANONICAL_HOST", default="")
 # Google Analytics 4 measurement ID (e.g. "G-XXXXXXXXXX"). Tracking is only
 # rendered when this is set.
 GA_MEASUREMENT_ID = config("GA_MEASUREMENT_ID", default="")
+
+
+# ---------------------------------------------------------------------------
+# Image uploads (see core/imaging.py and core/fields.py)
+#
+# Every image uploaded through a WebPImageField is converted to .webp on save.
+# ---------------------------------------------------------------------------
+
+# WebP quality, 1-100.
+IMAGE_WEBP_QUALITY = config("IMAGE_WEBP_QUALITY", default=85, cast=int)
+
+# Optional cap (pixels) on the longest edge of uploaded images; 0 = no cap
+# (WebP's own hard limit of 16383px always applies).
+IMAGE_MAX_DIMENSION = config("IMAGE_MAX_DIMENSION", default=0, cast=int) or None
+
+# Delete the previous file when an image is replaced by a new upload. Files that
+# are a field default or still referenced by another row are never deleted.
+IMAGE_DELETE_REPLACED = config("IMAGE_DELETE_REPLACED", default=True, cast=bool)
+
+# Accepted upload extensions (case-insensitive).
+IMAGE_ALLOWED_EXTENSIONS = (
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".bmp",
+    ".tif",
+    ".tiff",
+    ".gif",
+    ".heic",
+    ".heif",
+    ".webp",
+)
+
+# Don't 500 a whole page when one image's source file is missing from storage.
+IMAGEKIT_DEFAULT_CACHEFILE_BACKEND = "core.imagekit_backends.SafeSimple"

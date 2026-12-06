@@ -8,6 +8,8 @@ from django.utils.translation import gettext_lazy as _
 from imagekit.models import ImageSpecField
 from imagekit.processors import ResizeToFill
 
+from core.fields import WebPImageField
+
 
 class UserType(models.IntegerChoices):
     """Defines user types using an integer choices enumeration."""
@@ -91,7 +93,7 @@ class Profile(models.Model):
         max_length=12,
         validators=[validate_iranian_cellphone_number],
     )
-    image = models.ImageField(
+    image = WebPImageField(
         upload_to="profiles/",
         default="profiles/default.webp",
     )

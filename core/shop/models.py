@@ -5,8 +5,10 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
-from imagekit.models import ImageSpecField, ProcessedImageField
-from imagekit.processors import ResizeToFill, ResizeToFit
+from imagekit.models import ImageSpecField
+from imagekit.processors import ResizeToFit
+
+from core.fields import WebPImageField
 
 User = get_user_model()
 
@@ -18,7 +20,7 @@ class Brand(models.Model):
 
     name = models.CharField(max_length=255, unique=True)
     slug = models.SlugField(max_length=255, unique=True, blank=True)
-    logo = models.ImageField(upload_to="brands/", blank=True, null=True)
+    logo = WebPImageField(upload_to="brands/", blank=True, null=True)
     description = models.TextField(blank=True)
     website = models.URLField(blank=True)
     is_active = models.BooleanField(default=True)
@@ -133,13 +135,13 @@ class Product(models.Model):
             MaxValueValidator(5),
         ],
     )
-    image = models.ImageField(
+    image = WebPImageField(
         upload_to="products/",
         default="products/default.webp",
         blank=True,
         null=True,
     )
-    hologram = models.ImageField(
+    hologram = WebPImageField(
         upload_to="holograms/",
         default="holograms/hologram.webp",
         blank=True,
@@ -148,16 +150,66 @@ class Product(models.Model):
     # Down-scaled copies generated on first use (no DB column / migration), so
     # pages never ship a multi-megapixel upload to a ~100-300px card. Templates
     # use `srcset` / `hologram_srcset` and let the browser pick the right width.
-    t120 = ImageSpecField(source="image", processors=[ResizeToFit(120)], format="WEBP", options={"quality": 80})
-    t180 = ImageSpecField(source="image", processors=[ResizeToFit(180)], format="WEBP", options={"quality": 80})
-    t240 = ImageSpecField(source="image", processors=[ResizeToFit(240)], format="WEBP", options={"quality": 80})
-    t360 = ImageSpecField(source="image", processors=[ResizeToFit(360)], format="WEBP", options={"quality": 80})
-    thumb = ImageSpecField(source="image", processors=[ResizeToFit(480)], format="WEBP", options={"quality": 82})
-    medium = ImageSpecField(source="image", processors=[ResizeToFit(800)], format="WEBP", options={"quality": 85})
-    h120 = ImageSpecField(source="hologram", processors=[ResizeToFit(120)], format="WEBP", options={"quality": 80})
-    h180 = ImageSpecField(source="hologram", processors=[ResizeToFit(180)], format="WEBP", options={"quality": 80})
-    h240 = ImageSpecField(source="hologram", processors=[ResizeToFit(240)], format="WEBP", options={"quality": 80})
-    h360 = ImageSpecField(source="hologram", processors=[ResizeToFit(360)], format="WEBP", options={"quality": 80})
+    t120 = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(120)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    t180 = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(180)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    t240 = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(240)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    t360 = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(360)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    thumb = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(480)],
+        format="WEBP",
+        options={"quality": 82},
+    )
+    medium = ImageSpecField(
+        source="image",
+        processors=[ResizeToFit(800)],
+        format="WEBP",
+        options={"quality": 85},
+    )
+    h120 = ImageSpecField(
+        source="hologram",
+        processors=[ResizeToFit(120)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    h180 = ImageSpecField(
+        source="hologram",
+        processors=[ResizeToFit(180)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    h240 = ImageSpecField(
+        source="hologram",
+        processors=[ResizeToFit(240)],
+        format="WEBP",
+        options={"quality": 80},
+    )
+    h360 = ImageSpecField(
+        source="hologram",
+        processors=[ResizeToFit(360)],
+        format="WEBP",
+        options={"quality": 80},
+    )
 
     @property
     def srcset(self):
@@ -166,7 +218,13 @@ class Product(models.Model):
             return ""
         return ", ".join(
             f"{getattr(self, n).url} {w}w"
-            for n, w in (("t120", 120), ("t180", 180), ("t240", 240), ("t360", 360), ("thumb", 480))
+            for n, w in (
+                ("t120", 120),
+                ("t180", 180),
+                ("t240", 240),
+                ("t360", 360),
+                ("thumb", 480),
+            )
         )
 
     @property
@@ -260,11 +318,11 @@ class ProductImage(models.Model):
         null=True,
         help_text="Alternative text for SEO and accessibility.",
     )
-    image = ProcessedImageField(
+    # Previously a JPEG ProcessedImageField (800x800 fill, q90); same geometry, now WebP.
+    image = WebPImageField(
         upload_to="products/gallery/",
-        format="JPEG",
-        options={"quality": 90},
-        processors=[ResizeToFill(800, 800)],
+        quality=90,
+        fit=(800, 800),
     )
     thumb = ImageSpecField(
         source="image",

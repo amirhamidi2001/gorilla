@@ -7,6 +7,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from core.fields import WebPImageField
+
 User = get_user_model()
 
 
@@ -139,8 +141,12 @@ class Order(models.Model):
     )
 
     # Payment receipt
-    payment_receipt = models.ImageField(
+    # Receipts are payment evidence: converted to WebP at higher quality (they contain
+    # small text) and a replaced receipt file is kept, not auto-deleted.
+    payment_receipt = WebPImageField(
         upload_to="payment_receipts/%Y/%m/%d/",
+        quality=90,
+        delete_replaced=False,
         validators=[validate_image_size],
         verbose_name="رسید پرداخت",
     )

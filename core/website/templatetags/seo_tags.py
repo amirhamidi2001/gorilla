@@ -3,8 +3,8 @@
 import json
 
 from django import template
-from django.utils.safestring import mark_safe
 from django.utils.html import strip_tags
+from django.utils.safestring import mark_safe
 
 register = template.Library()
 
@@ -93,10 +93,14 @@ def jsonld_product(context, product):
             "@type": "Offer",
             "url": _abs(request, product.get_absolute_url()),
             "priceCurrency": "IRR",
-            "price": str(product.get_price() * 10),  # site prices are Toman; schema.org wants Rial
-            "availability": "https://schema.org/InStock"
-            if product.in_stock and product.available
-            else "https://schema.org/OutOfStock",
+            "price": str(
+                product.get_price() * 10
+            ),  # site prices are Toman; schema.org wants Rial
+            "availability": (
+                "https://schema.org/InStock"
+                if product.in_stock and product.available
+                else "https://schema.org/OutOfStock"
+            ),
             "itemCondition": "https://schema.org/NewCondition",
         },
     }

@@ -1,9 +1,12 @@
+import tempfile
 from decimal import Decimal
+from io import BytesIO
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from order.models import Address, Order, OrderItem
+from PIL import Image
 from shop.models import Category, Product
 
 User = get_user_model()
@@ -32,6 +35,7 @@ class AddressModelTest(TestCase):
         self.assertIn("Tehran", address.get_short_address())
 
 
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp(prefix="gorilla-test-media-"))
 class OrderModelTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
@@ -41,8 +45,11 @@ class OrderModelTest(TestCase):
         self.product = Product.objects.create(
             name="TestProduct", category=self.category, price=1000, stock=10, weight=2
         )
+        # Receipts are converted to WebP on save, so the upload must be a real image.
+        buffer = BytesIO()
+        Image.new("RGB", (10, 10), "white").save(buffer, "JPEG")
         self.payment_receipt = SimpleUploadedFile(
-            "receipt.jpg", b"file_content", content_type="image/jpeg"
+            "receipt.jpg", buffer.getvalue(), content_type="image/jpeg"
         )
 
     def test_create_order_and_item(self):
@@ -60,6 +67,7 @@ class OrderModelTest(TestCase):
             shipping_cost=100,
             total=1100,
         )
+        self.assertTrue(order.payment_receipt.name.endswith(".webp"))
         self.assertTrue(order.order_number.startswith("ORD"))
         self.assertEqual(str(order), f"سفارش #{order.order_number}")
 

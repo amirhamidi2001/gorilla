@@ -193,7 +193,7 @@
                         {% if item.product.image %}
                           <img src="{{ item.product.t120.url }}" srcset="{{ item.product.t120.url }} 120w, {{ item.product.t240.url }} 240w" sizes="100px" alt="{{ item.product.name }}" class="img-fluid" />
                         {% else %}
-                          <img src="{% static 'img/no-image.png' %}" alt="{{ item.product.name }}" class="img-fluid" />
+                          <img src="{% static 'assets/img/placeholder.webp' %}" alt="{{ item.product.name }}" class="img-fluid" />
                         {% endif %}
                       </div>
                       <div class="order-item-details">
@@ -299,6 +299,9 @@
         const reader = new FileReader()
         reader.onload = function (e) {
           const preview = document.getElementById('receipt-preview')
+          // Browsers other than Safari cannot render a local HEIC file; the upload is
+          // still converted to WebP on the server, so just hide the preview.
+          preview.onerror = function () { preview.style.display = 'none' }
           preview.src = e.target.result
           preview.style.display = 'block'
         }
