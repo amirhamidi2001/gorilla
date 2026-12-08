@@ -87,7 +87,9 @@ class ProductForm(forms.ModelForm):
             "especial",
             "weight",
             "taste",
+            "rating",
             "image",
+            "hologram",
         ]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-input"}),
@@ -103,6 +105,7 @@ class ProductForm(forms.ModelForm):
             "stock": forms.NumberInput(attrs={"class": "form-input"}),
             "weight": forms.NumberInput(attrs={"class": "form-input"}),
             "taste": forms.TextInput(attrs={"class": "form-input"}),
+            "rating": forms.NumberInput(attrs={"class": "form-input"}),
         }
 
     def clean_price(self):

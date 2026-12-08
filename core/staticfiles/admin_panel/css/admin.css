@@ -5,8 +5,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap");
 
 :root {
-  --ap-primary: #4f46e5;
-  --ap-primary-dark: #4338ca;
+  --ap-primary: #020617;
+  --ap-primary-dark: #030712;
   --ap-primary-light: #eef2ff;
   --ap-bg: #f6f7fb;
   --ap-surface: #ffffff;
@@ -19,7 +19,7 @@
   --ap-warning-bg: #fffbeb;
   --ap-danger: #dc2626;
   --ap-danger-bg: #fef2f2;
-  --ap-info: #0284c7;
+  --ap-info: #020617;
   --ap-info-bg: #f0f9ff;
   --ap-radius: 12px;
   --ap-radius-sm: 8px;
