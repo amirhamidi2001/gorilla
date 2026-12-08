@@ -51,8 +51,8 @@ def jsonld_site(context):
             "logo": _abs(request, "/static/assets/img/apple-touch-icon.png"),
             "telephone": "+989334746000",
             "sameAs": [
-                "https://www.instagram.com/gorillashop",
-                "https://t.me/sasan_ghobadi",
+                "https://www.instagram.com/gorillagym.ir",
+                "https://t.me/Jr300s",
             ],
             "address": {
                 "@type": "PostalAddress",
