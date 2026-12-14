@@ -1,0 +1,8 @@
+{% load plan_tags %}{% autoescape off %}درخواست اصلاح
+
+مشتری ({{ customer_name }}) برای درخواست {{ number }} اصلاح خواسته است.
+پیام: {{ note }}
+موعد تحویل: {{ req.due_at|jalali_tehran:False }}
+
+مشاهده: {{ link }}
+{% endautoescape %}

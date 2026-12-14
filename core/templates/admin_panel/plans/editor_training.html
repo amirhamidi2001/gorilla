@@ -1,0 +1,48 @@
+{% load plan_tags %}
+<div class="ap-card">
+  <div class="ap-card-header"><h2 class="ap-card-title">مشخصات کلی برنامه‌ی تمرینی</h2></div>
+  <div class="ap-card-body">
+    <form method="post" action="{% url 'admin_panel:plan_editor_training' plan_request.pk %}">
+      {% csrf_token %}
+      {% for field in plan_form %}
+      <div class="ap-form-row">
+        <label class="ap-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <p class="ap-help-text">با تغییر تعداد روزها، روزهای خالی ساخته یا حذف می‌شوند (روزی که حرکت دارد حذف نمی‌شود).</p>
+      <button type="submit" class="ap-btn ap-btn-primary">ذخیره‌ی مشخصات کلی</button>
+    </form>
+  </div>
+</div>
+
+<div style="display:flex; gap:8px; margin:14px 0; flex-wrap:wrap;">
+  {% for d in training_days %}
+  <a href="{% url 'admin_panel:plan_editor' plan_request.pk %}?tab=training&day={{ d.obj.day_number }}"
+     class="ap-btn {% if selected_day and d.obj.day_number == selected_day.day_number %}ap-btn-primary{% else %}ap-btn-outline{% endif %} ap-btn-sm">
+    روز {{ d.obj.day_number|fadigits }} {% if d.has_exercises %}<i class="bi bi-check-circle"></i>{% else %}<i class="bi bi-circle"></i>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+
+{% if selected_day %}
+<div class="ap-card">
+  <div class="ap-card-header"><h2 class="ap-card-title">روز {{ selected_day.day_number|fadigits }}</h2></div>
+  <div class="ap-card-body">
+    <form method="post" action="{% url 'admin_panel:plan_editor_training_day' plan_request.pk selected_day.day_number %}">
+      {% csrf_token %}
+      {% for field in day_form %}
+      <div class="ap-form-row">
+        <label class="ap-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <h3 style="font-size:13.5px; margin:14px 0 8px;">حرکت‌ها</h3>
+      {% include "admin_panel/plans/partials_formset.html" %}
+      <button type="submit" class="ap-btn ap-btn-primary">ذخیره‌ی این روز</button>
+    </form>
+  </div>
+</div>
+{% endif %}

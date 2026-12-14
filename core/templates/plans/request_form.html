@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load plan_tags %}
+
+{% block title %}
+  ثبت درخواست برنامه | فروشگاه اینترنتی مکمل گوریلا
+{% endblock %}
+
+{% block content %}
+  <main class="main">
+    <div class="page-title light-background">
+      <div class="container d-lg-flex justify-content-between align-items-center">
+        <h1 class="mb-2 mb-lg-0">ثبت درخواست برنامه</h1>
+        <nav class="breadcrumbs">
+          <ol>
+            <li><a href="{% url 'website:index' %}">صفحه اصلی</a></li>
+            <li><a href="{% url 'plans:pricing' %}">برنامه اختصاصی</a></li>
+            <li class="current">ثبت درخواست</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <section class="account section">
+      <div class="container">
+        <div class="mobile-menu d-lg-none mb-4">
+          <button class="mobile-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#profileMenu">
+            <i class="bi bi-grid"></i><span>منو</span>
+          </button>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-3">{% include 'plans/partials/account_menu.html' %}</div>
+
+          <div class="col-lg-9">
+            <div class="content-area">
+              {% if renewal_of %}
+                <div class="alert alert-info">
+                  تمدید / درخواست جدید بر پایه‌ی درخواست <span dir="ltr">{{ renewal_of.request_number }}</span>.
+                  اطلاعات بدنی از پروفایل ذخیره‌شده‌ی شما پر شده است؛ در صورت تغییر، آن را به‌روز کنید.
+                  هر برنامه با قیمت کامل و فعلی حساب می‌شود (برنامه‌های قبلی شما: {{ renewal_total|toman }}).
+                </div>
+              {% endif %}
+              {% if capacity_full %}
+                <div class="alert alert-info">ظرفیت دریافت درخواست جدید در حال حاضر تکمیل است. می‌توانید درخواست را ثبت کنید؛ مرحله‌ی پرداخت پس از آزاد شدن ظرفیت ممکن می‌شود.</div>
+              {% endif %}
+              {% if not account_complete %}
+                <div class="alert alert-warning">نام، نام خانوادگی و شماره موبایل حساب شما کامل نیست. پیش از پرداخت آن‌ها را در <a href="{% url 'dashboard:settings' %}">تنظیمات حساب</a> تکمیل کنید.</div>
+              {% endif %}
+
+              <form method="post" enctype="multipart/form-data" id="plan-request-form" novalidate>
+                {% csrf_token %}
+
+                {% if request_form.non_field_errors %}
+                  <div class="alert alert-danger">{{ request_form.non_field_errors }}</div>
+                {% endif %}
+                {% if profile_form.non_field_errors %}
+                  <div class="alert alert-danger">{{ profile_form.non_field_errors }}</div>
+                {% endif %}
+
+                <h2 class="h5 mb-3">۱. انتخاب برنامه</h2>
+                {% if request_form.price_options %}
+                  <div class="row g-3 mb-2">
+                    {% for option in request_form.price_options %}
+                      <div class="col-md-4">
+                        <label class="card h-100 p-3" for="id_plan_{{ option.value }}">
+                          <div class="form-check">
+                            <input class="form-check-input plan-choice" type="checkbox" name="plan_types"
+                                   id="id_plan_{{ option.value }}" value="{{ option.value }}"
+                                   data-price="{{ option.price|stringformat:'d' }}"
+                                   {% if option.value in request_form.selected_types %}checked{% endif %} />
+                            <span class="form-check-label fw-bold">{{ option.title }}</span>
+                          </div>
+                          {% if option.description %}<small class="text-muted d-block mt-1">{{ option.description }}</small>{% endif %}
+                          <span class="mt-2">{{ option.price|toman }}</span>
+                        </label>
+                      </div>
+                    {% endfor %}
+                  </div>
+                  {% if request_form.plan_types.errors %}
+                    <div class="text-danger small mb-2">{{ request_form.plan_types.errors }}</div>
+                  {% endif %}
+                  <p class="fw-bold mb-4">مبلغ کل: <span id="plan-total">۰</span> تومان</p>
+                {% else %}
+                  <div class="alert alert-secondary">در حال حاضر سفارش برنامه امکان‌پذیر نیست.</div>
+                {% endif %}
+
+                <h2 class="h5 mb-3">۲. اطلاعات بدنی و پزشکی</h2>
+                <div class="row g-3 mb-4">
+                  {% for field in profile_form %}
+                    <div class="{% if field.name == 'medical_conditions' or field.name == 'notes' %}col-12{% else %}col-md-6{% endif %}">
+                      <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                      {{ field }}
+                      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                      {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors }}</div>{% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+                <p class="small text-muted">سن مجاز برای ثبت درخواست ۱۴ تا ۸۰ سال است. اگر کمتر از ۱۸ سال دارید و برنامه‌ی مکمل و دارو انتخاب کنید، درخواست شما با حساسیت بیشتری بررسی می‌شود.</p>
+
+                <h2 class="h5 mb-3">۳. فایل‌های پیوست (اختیاری)</h2>
+                <div class="row g-3 mb-4">
+                  <div class="col-md-6">
+                    <label class="form-label" for="{{ request_form.body_photos.id_for_label }}">{{ request_form.body_photos.label }}</label>
+                    {{ request_form.body_photos }}
+                    <div class="form-text">{{ request_form.body_photos.help_text }}</div>
+                    {% if request_form.body_photos.errors %}<div class="text-danger small mt-1">{{ request_form.body_photos.errors }}</div>{% endif %}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="{{ request_form.blood_tests.id_for_label }}">{{ request_form.blood_tests.label }}</label>
+                    {{ request_form.blood_tests }}
+                    <div class="form-text">{{ request_form.blood_tests.help_text }}</div>
+                    {% if request_form.blood_tests.errors %}<div class="text-danger small mt-1">{{ request_form.blood_tests.errors }}</div>{% endif %}
+                  </div>
+                </div>
+                <p class="small text-muted">این فایل‌ها محرمانه‌اند، فقط برای مربی و خود شما قابل مشاهده‌اند و پس از پایان درخواست به‌صورت خودکار حذف می‌شوند.</p>
+
+                {% include 'plans/partials/disclaimer.html' %}
+
+                <button type="submit" class="btn btn-primary btn-lg" {% if not request_form.price_options %}disabled{% endif %}>ثبت درخواست</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var boxes = document.querySelectorAll('.plan-choice');
+      var out = document.getElementById('plan-total');
+      if (!out) return;
+      var digits = '۰۱۲۳۴۵۶۷۸۹';
+      function fa(n) {
+        return String(n).replace(/\d/g, function (d) { return digits[d]; });
+      }
+      function update() {
+        var total = 0;
+        boxes.forEach(function (b) { if (b.checked) total += parseInt(b.dataset.price, 10) || 0; });
+        out.textContent = fa(total.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+      }
+      boxes.forEach(function (b) { b.addEventListener('change', update); });
+      update();
+    })();
+  </script>
+{% endblock %}

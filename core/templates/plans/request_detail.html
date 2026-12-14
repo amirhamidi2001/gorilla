@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load plan_tags %}
+
+{% block title %}
+  درخواست {{ plan_request.request_number }} | فروشگاه اینترنتی مکمل گوریلا
+{% endblock %}
+
+{% block content %}
+  <main class="main">
+    <div class="page-title light-background">
+      <div class="container d-lg-flex justify-content-between align-items-center">
+        <h1 class="mb-2 mb-lg-0">درخواست <span dir="ltr">{{ plan_request.request_number }}</span></h1>
+        <nav class="breadcrumbs">
+          <ol>
+            <li><a href="{% url 'website:index' %}">صفحه اصلی</a></li>
+            <li><a href="{% url 'plans:my_requests' %}">برنامه‌های من</a></li>
+            <li class="current">جزئیات</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <section class="account section">
+      <div class="container">
+        <div class="mobile-menu d-lg-none mb-4">
+          <button class="mobile-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#profileMenu">
+            <i class="bi bi-grid"></i><span>منو</span>
+          </button>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-3">{% include 'plans/partials/account_menu.html' %}</div>
+
+          <div class="col-lg-9">
+            <div class="content-area">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 mb-0">وضعیت درخواست</h2>
+                <span class="badge fs-6 {{ plan_request.status|status_badge }}">{{ plan_request.get_status_display }}</span>
+              </div>
+
+              {% include 'plans/partials/stepper.html' %}
+
+              {% if snapshot.minor_with_supplement %}
+                <div class="alert alert-warning">چون سن شما کمتر از ۱۸ سال است و برنامه‌ی مکمل و دارو انتخاب کرده‌اید، درخواست شما با حساسیت بیشتری بررسی می‌شود.</div>
+              {% endif %}
+
+              {% if plan_request.status == 'cancelled' %}
+                <div class="alert alert-danger">
+                  این درخواست لغو شده است.{% if plan_request.cancel_reason %} دلیل: {{ plan_request.cancel_reason }}{% endif %}
+                  {% if plan_request.refund_state == 'pending' %}<br />مبلغ پرداخت‌شده به‌طور کامل به شما بازگردانده می‌شود.{% endif %}
+                  {% if plan_request.refund_state == 'completed' %}<br />مبلغ پرداخت‌شده به شما بازگردانده شد.{% endif %}
+                </div>
+              {% endif %}
+
+              <h3 class="h6">برنامه‌های درخواستی</h3>
+              <div class="table-responsive mb-4">
+                <table class="table">
+                  <tbody>
+                    {% for item in plan_request.items.all %}
+                      <tr><td>{{ item.get_plan_type_display }}</td><td class="text-end">{{ item.unit_price|toman }}</td></tr>
+                    {% endfor %}
+                    <tr class="fw-bold"><td>مبلغ کل</td><td class="text-end">{{ plan_request.total_price|toman }}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {% if plan_request.status == 'awaiting_payment' %}
+                {% if last_rejected_receipt %}
+                  <div class="alert alert-danger">
+                    پرداخت شما تأیید نشد.
+                    {% if last_rejected_receipt.reject_reason %}<br />دلیل: {{ last_rejected_receipt.reject_reason }}{% endif %}
+                    <br />لطفاً رسید صحیح را دوباره بارگذاری کنید.
+                  </div>
+                {% endif %}
+                {% if payment_open %}
+                  <div class="card border-warning mb-4" id="payment-panel">
+                    <div class="card-body">
+                      <h3 class="h6">پرداخت کارت‌به‌کارت</h3>
+                      <p class="mb-1">مبلغ: <strong>{{ plan_request.total_price|toman }}</strong></p>
+                      <p class="mb-1">شماره کارت: <strong dir="ltr">{{ plan_settings.card_number_display|fadigits }}</strong></p>
+                      <p class="mb-1">به نام: <strong>{{ plan_settings.payment_card_holder }}</strong></p>
+                      <p class="mb-1 text-danger">
+                        مهلت پرداخت: {{ plan_request.payment_deadline|jalali_tehran }}
+                        (<span id="pay-countdown" data-deadline="{{ plan_request.payment_deadline.isoformat }}">{{ plan_request.payment_deadline|time_left }}</span> باقی‌مانده)
+                      </p>
+                      <hr />
+                      <h4 class="h6">بارگذاری رسید پرداخت</h4>
+                      <form method="post" action="{% url 'plans:receipt_upload' plan_request.pk %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                          <label class="form-label" for="{{ receipt_form.image.id_for_label }}">{{ receipt_form.image.label }}</label>
+                          {{ receipt_form.image }}
+                          <div class="form-text">{{ receipt_form.image.help_text }}</div>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label" for="{{ receipt_form.tracking_code.id_for_label }}">{{ receipt_form.tracking_code.label }}</label>
+                          {{ receipt_form.tracking_code }}
+                        </div>
+                        <button type="submit" class="btn btn-primary">ثبت رسید پرداخت</button>
+                      </form>
+                    </div>
+                  </div>
+                {% elif payment_expired %}
+                  <div class="alert alert-secondary">مهلت پرداخت این درخواست به پایان رسیده است و به‌زودی لغو می‌شود. می‌توانید یک درخواست جدید ثبت کنید.</div>
+                {% endif %}
+              {% elif plan_request.status == 'awaiting_verification' %}
+                <div class="alert alert-info">
+                  رسید پرداخت شما ثبت شد و در انتظار بررسی است.
+                  {% if pending_receipt %}<a href="{% url 'plans:receipt_file' plan_request.pk pending_receipt.pk %}" target="_blank" rel="noopener">مشاهده‌ی رسید</a>{% endif %}
+                </div>
+              {% elif plan_request.status == 'in_progress' %}
+                <div class="alert alert-success">
+                  پرداخت شما تأیید شد و برنامه در حال تهیه است.
+                  {% if plan_request.due_at %}<br />موعد تحویل: <strong>{{ plan_request.due_at|jalali_tehran:False }}</strong>{% endif %}
+                </div>
+              {% endif %}
+
+              {% if has_plans %}
+                <div class="card border-success mb-4" id="delivered-plan">
+                  <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                      <h3 class="h5 mb-0">برنامه‌ی شما (نسخه‌ی {{ latest_version.number|fadigits }})</h3>
+                      <a href="{% url 'plans:version_pdf' plan_request.pk latest_version.number %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-pdf"></i> دانلود PDF</a>
+                    </div>
+                    <p class="small text-muted mb-1">
+                      تحویل: {{ plan_request.delivered_at|jalali_tehran }}
+                      {% if plan_request.valid_until %}— معتبر تا: <strong>{{ plan_request.valid_until|jalali_tehran:False }}</strong>{% endif %}
+                      {% if plan_request.delivered_late %}<span class="badge bg-secondary">تحویل با تأخیر</span>{% endif %}
+                    </p>
+                    {% if revision_in_progress %}
+                      <div class="alert alert-info small my-3">
+                        درخواست اصلاح شما در حال بررسی است. تا زمان تحویل نسخه‌ی جدید، همین نسخه معتبر است.
+                        {% if plan_request.due_at %}موعد تحویل: <strong>{{ plan_request.due_at|jalali_tehran:False }}</strong>{% endif %}
+                      </div>
+                    {% endif %}
+                    {% include 'plans/partials/version_content.html' %}
+                  </div>
+                </div>
+
+                {% if older_versions %}
+                  <h3 class="h6">نسخه‌های قبلی (فقط‌خواندنی)</h3>
+                  <ul class="small mb-4">
+                    {% for old in older_versions %}
+                      <li>
+                        <a href="{% url 'plans:version_detail' plan_request.pk old.number %}">نسخه‌ی {{ old.number|fadigits }}</a>
+                        — {{ old.published_at|jalali_tehran:False }}
+                        — <a href="{% url 'plans:version_pdf' plan_request.pk old.number %}">PDF</a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              {% endif %}
+
+              {% if can_revise %}
+                <div class="card mb-4" id="revision-panel">
+                  <div class="card-body">
+                    <h3 class="h6">درخواست اصلاح رایگان</h3>
+                    <p class="small text-muted">شما {{ plan_request.free_revisions_allowed|fadigits }} بار اصلاح رایگان دارید (استفاده‌شده: {{ plan_request.free_revisions_used|fadigits }}). اصلاح، مدت اعتبار برنامه را تمدید نمی‌کند.</p>
+                    <form method="post" action="{% url 'plans:request_revision' plan_request.pk %}">
+                      {% csrf_token %}
+                      <div class="mb-3">
+                        <label class="form-label" for="{{ revision_form.message.id_for_label }}">{{ revision_form.message.label }}</label>
+                        {{ revision_form.message }}
+                      </div>
+                      <button type="submit" class="btn btn-primary">ثبت درخواست اصلاح</button>
+                    </form>
+                  </div>
+                </div>
+              {% elif revision_reason %}
+                <div class="alert alert-secondary small">{{ revision_reason }}</div>
+              {% endif %}
+
+              {% if can_renew %}
+                <div class="card mb-4" id="renew-panel">
+                  <div class="card-body">
+                    <h3 class="h6">تمدید یا درخواست جدید</h3>
+                    <p class="small mb-2">
+                      تمدید یا ثبت درخواست جدید با اطلاعات تازه، دوباره با قیمت کامل و فعلی هر برنامه حساب می‌شود
+                      (مبلغ فعلی برنامه‌های این درخواست: <strong>{{ renewal_total|toman }}</strong>).
+                    </p>
+                    <a href="{% url 'plans:request_renew' plan_request.pk %}" class="btn btn-outline-primary btn-sm">تمدید / درخواست جدید</a>
+                  </div>
+                </div>
+              {% elif open_renewal %}
+                <div class="alert alert-info small">
+                  یک درخواست تمدید در جریان دارد:
+                  <a href="{% url 'plans:request_detail' open_renewal.pk %}">{{ open_renewal.request_number }}</a>
+                </div>
+              {% endif %}
+
+              {% if can_continue %}
+                {% if not account_complete %}
+                  <div class="alert alert-warning">نام، نام خانوادگی و شماره موبایل حساب شما کامل نیست. پیش از ادامه آن‌ها را در <a href="{% url 'dashboard:settings' %}">تنظیمات حساب</a> تکمیل کنید.</div>
+                {% endif %}
+                {% if capacity_full %}
+                  <div class="alert alert-info">ظرفیت دریافت درخواست جدید فعلاً تکمیل است. در صورت آزاد شدن ظرفیت می‌توانید مرحله‌ی پرداخت را ادامه دهید.</div>
+                {% endif %}
+                <div class="card mb-4">
+                  <div class="card-body">
+                    <h3 class="h6">ادامه به پرداخت</h3>
+                    {% include 'plans/partials/terms_summary.html' %}
+                    <form method="post" action="{% url 'plans:request_continue' plan_request.pk %}">
+                      {% csrf_token %}
+                      <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="accept_terms" id="id_accept_terms" required />
+                        <label class="form-check-label" for="id_accept_terms">{{ continue_form.accept_terms.label }}</label>
+                      </div>
+                      <button type="submit" class="btn btn-primary">ادامه به پرداخت</button>
+                    </form>
+                  </div>
+                </div>
+              {% endif %}
+
+              {% if plan_request.profile_snapshot %}
+                <h3 class="h6">اطلاعات ثبت‌شده</h3>
+                <dl class="row small mb-4">
+                  <dt class="col-sm-3">نام</dt><dd class="col-sm-9">{{ snapshot.full_name|default:'—' }}</dd>
+                  <dt class="col-sm-3">قد / وزن</dt><dd class="col-sm-9">{{ snapshot.height_cm|fadigits }} سانتی‌متر / {{ snapshot.weight_kg|fadigits }} کیلوگرم</dd>
+                  <dt class="col-sm-3">سن</dt><dd class="col-sm-9">{{ snapshot.age|fadigits }} سال</dd>
+                  <dt class="col-sm-3">جنسیت</dt><dd class="col-sm-9">{% choice_label 'sex' snapshot.sex %}</dd>
+                  <dt class="col-sm-3">سابقه تمرین</dt><dd class="col-sm-9">{% choice_label 'experience' snapshot.training_experience %}</dd>
+                  <dt class="col-sm-3">هدف</dt><dd class="col-sm-9">{% choice_label 'goal' snapshot.goal %}</dd>
+                  <dt class="col-sm-3">محدودیت‌های پزشکی</dt><dd class="col-sm-9">{{ snapshot.medical_conditions }}</dd>
+                  {% if snapshot.notes %}<dt class="col-sm-3">توضیحات</dt><dd class="col-sm-9">{{ snapshot.notes }}</dd>{% endif %}
+                </dl>
+              {% endif %}
+
+              {% if attachments %}
+                <h3 class="h6">فایل‌های پیوست</h3>
+                <ul class="small mb-4">
+                  {% for attachment in attachments %}
+                    <li>
+                      {{ attachment.get_kind_display }} —
+                      <a href="{% url 'plans:attachment_file' plan_request.pk attachment.pk %}" target="_blank" rel="noopener">مشاهده</a>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+              {% if history %}
+                <h3 class="h6">سابقه</h3>
+                <ul class="small mb-4">
+                  {% for entry in history %}
+                    <li>{{ entry.created_at|jalali_tehran }} — {% choice_label 'status' entry.to_status %}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+
+              {% if can_cancel %}
+                <form method="post" action="{% url 'plans:request_cancel' plan_request.pk %}" onsubmit="return confirm('درخواست لغو شود؟');" class="mb-4">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-danger btn-sm">لغو درخواست</button>
+                </form>
+              {% endif %}
+
+              {% include 'plans/partials/disclaimer.html' %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {% if has_plans %}{% include 'plans/partials/cart_script.html' %}{% endif %}
+  <script>
+    (function () {
+      var el = document.getElementById('pay-countdown');
+      if (!el) return;
+      var deadline = Date.parse(el.dataset.deadline);
+      var digits = '۰۱۲۳۴۵۶۷۸۹';
+      function fa(t) { return String(t).replace(/\d/g, function (d) { return digits[d]; }); }
+      function tick() {
+        var s = Math.floor((deadline - Date.now()) / 1000);
+        if (s <= 0) { el.textContent = 'پایان یافته'; return; }
+        var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+        var t = h && m ? h + ' ساعت و ' + m + ' دقیقه' : h ? h + ' ساعت' : m ? m + ' دقیقه' : 'کمتر از یک دقیقه';
+        el.textContent = fa(t);
+      }
+      tick();
+      setInterval(tick, 30000);
+    })();
+  </script>
+{% endblock %}

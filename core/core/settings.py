@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "cart",
     "dashboard",
     "order",
+    "plans",
     "shop",
     "social_django",
     "taggit",
@@ -295,3 +296,32 @@ IMAGE_ALLOWED_EXTENSIONS = (
 
 # Don't 500 a whole page when one image's source file is missing from storage.
 IMAGEKIT_DEFAULT_CACHEFILE_BACKEND = "core.imagekit_backends.SafeSimple"
+
+
+# ---------------------------------------------------------------------------
+# Plans module (training / nutrition / supplement plan requests)
+# ---------------------------------------------------------------------------
+
+# Sensitive plan files (body photos, blood tests, payment receipts, PDFs) live
+# here, OUTSIDE MEDIA_ROOT, and are only served through access-controlled views.
+# In production nginx serves them through an `internal` location (X-Accel-Redirect).
+PRIVATE_MEDIA_ROOT = BASE_DIR / "private_media"
+
+# Absolute base URL used to build links in e-mails (no request is available there).
+SITE_BASE_URL = config(
+    "SITE_BASE_URL",
+    default=f"https://{CANONICAL_HOST}" if CANONICAL_HOST else "http://localhost:8000",
+).rstrip("/")
+
+# Seconds before a blocking SMTP call gives up (the plans e-mail outbox retries).
+EMAIL_TIMEOUT = 10
+
+# Days to keep body photos / blood tests after a plan request becomes terminal.
+PLANS_ATTACHMENT_RETENTION_DAYS = config(
+    "PLANS_ATTACHMENT_RETENTION_DAYS", default=90, cast=int
+)
+
+# Outside DEBUG, private files are handed to nginx with X-Accel-Redirect to this
+# *internal* location (see deploy/nginx.conf) instead of being streamed by Django.
+# With DEBUG=True (development) Django streams them; set the prefix to "" to always stream.
+PLANS_X_ACCEL_PREFIX = config("PLANS_X_ACCEL_PREFIX", default="/protected")

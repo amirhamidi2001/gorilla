@@ -1,0 +1,8 @@
+{% load plan_tags %}{% autoescape off %}درخواست لغو شد
+
+درخواست {{ number }} لغو شد.
+دلیل: {{ note }}
+{% if req.refund_state == 'pending' %}مبلغ پرداخت‌شده به‌طور کامل به شما بازگردانده می‌شود.{% endif %}
+
+مشاهده: {{ link }}
+{% endautoescape %}

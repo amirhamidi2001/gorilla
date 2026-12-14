@@ -1,0 +1,7 @@
+{% extends 'plans/email/base.html' %}{% load plan_tags %}
+{% block heading %}درخواست لغو شد{% endblock %}
+{% block content %}
+  <p>درخواست {{ number }} لغو شد.</p>
+  <p>دلیل: {{ note }}</p>
+  <p>{% if req.refund_state == 'pending' %}مبلغ پرداخت‌شده به‌طور کامل به شما بازگردانده می‌شود.{% endif %}</p>
+{% endblock %}

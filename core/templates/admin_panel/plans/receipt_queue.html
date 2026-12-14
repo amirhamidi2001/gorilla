@@ -1,0 +1,32 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras plan_tags %}
+{% block title %}رسیدهای در انتظار بررسی{% endblock %}
+{% block page_title %}رسیدهای در انتظار بررسی{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / رسیدهای برنامه{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  {% if plan_requests %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>شماره</th><th>مشتری</th><th>برنامه‌ها</th><th>مبلغ</th><th>زمان ثبت رسید</th><th></th></tr></thead>
+      <tbody>
+        {% for req in plan_requests %}
+        <tr>
+          <td>{{ req.request_number|fadigits }}</td>
+          <td>{{ req.user.email }}</td>
+          <td>{% for item in req.items.all %}{{ item.get_plan_type_display }}{% if not forloop.last %}، {% endif %}{% endfor %}</td>
+          <td>{{ req.total_price|toman }}</td>
+          <td>{{ req.receipt_at|jalali_tehran }}</td>
+          <td><a href="{% url 'admin_panel:plan_request_detail' req.pk %}" class="ap-btn ap-btn-primary ap-btn-sm">بررسی</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-receipt"></i>رسید پرداختی در انتظار بررسی نیست.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'plans/email/base.html' %}{% load plan_tags %}
+{% block heading %}راهنمای پرداخت{% endblock %}
+{% block content %}
+  <p>درخواست {{ number }} ثبت شد.</p>
+  <p>مبلغ قابل پرداخت: <strong>{{ req.total_price|toman }}</strong></p>
+  <p>شماره کارت: <strong dir="ltr">{{ plan_settings.card_number_display|fadigits }}</strong></p>
+  <p>به نام: {{ plan_settings.payment_card_holder }}</p>
+  <p>مهلت پرداخت: {{ req.payment_deadline|jalali_tehran }}</p>
+  <p>پس از پرداخت کارت‌به‌کارت، تصویر رسید را در سایت بارگذاری کنید.</p>
+{% endblock %}

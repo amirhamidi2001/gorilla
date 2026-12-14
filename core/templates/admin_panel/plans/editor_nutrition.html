@@ -1,0 +1,63 @@
+{% load plan_tags %}
+<div class="ap-card">
+  <div class="ap-card-header"><h2 class="ap-card-title">مشخصات کلی برنامه‌ی غذایی</h2></div>
+  <div class="ap-card-body">
+    <form method="post" action="{% url 'admin_panel:plan_editor_nutrition' plan_request.pk %}">
+      {% csrf_token %}
+      {% for field in plan_form %}
+      <div class="ap-form-row">
+        <label class="ap-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="ap-btn ap-btn-primary">ذخیره‌ی مشخصات کلی</button>
+    </form>
+  </div>
+</div>
+
+<div style="display:flex; gap:8px; margin:14px 0; flex-wrap:wrap; align-items:center;">
+  {% for d in nutrition_days %}
+  <a href="{% url 'admin_panel:plan_editor' plan_request.pk %}?tab=nutrition&day={{ d.obj.pk }}"
+     class="ap-btn {% if selected_day and d.obj.pk == selected_day.pk %}ap-btn-primary{% else %}ap-btn-outline{% endif %} ap-btn-sm">
+    {{ d.obj.label }} {% if d.has_meals %}<i class="bi bi-check-circle"></i>{% else %}<i class="bi bi-circle"></i>{% endif %}
+  </a>
+  {% endfor %}
+  {% if can_add_day %}
+  <form method="post" action="{% url 'admin_panel:plan_editor_nutrition_day_add' plan_request.pk %}" style="display:flex; gap:6px;">
+    {% csrf_token %}
+    {{ new_day_form.label }}
+    <input type="hidden" name="newday-order" value="{{ new_day_form.order.value|default:1 }}">
+    <button type="submit" class="ap-btn ap-btn-outline ap-btn-sm"><i class="bi bi-plus-lg"></i> افزودن روز</button>
+  </form>
+  {% endif %}
+</div>
+{% for error in new_day_form.label.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+{% for error in new_day_form.non_field_errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+
+{% if selected_day %}
+<div class="ap-card">
+  <div class="ap-card-header">
+    <h2 class="ap-card-title">{{ selected_day.label }}</h2>
+    <form method="post" action="{% url 'admin_panel:plan_editor_nutrition_day_delete' plan_request.pk selected_day.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="ap-btn ap-btn-danger ap-btn-sm" data-ap-confirm="این روز و همه‌ی وعده‌هایش حذف شود؟">حذف این روز</button>
+    </form>
+  </div>
+  <div class="ap-card-body">
+    <form method="post" action="{% url 'admin_panel:plan_editor_nutrition_day' plan_request.pk selected_day.pk %}">
+      {% csrf_token %}
+      {% for field in day_form %}
+      <div class="ap-form-row">
+        <label class="ap-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+      <h3 style="font-size:13.5px; margin:14px 0 8px;">وعده‌ها</h3>
+      {% include "admin_panel/plans/partials_formset.html" %}
+      <button type="submit" class="ap-btn ap-btn-primary">ذخیره‌ی این روز</button>
+    </form>
+  </div>
+</div>
+{% endif %}

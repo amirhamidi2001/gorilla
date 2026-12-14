@@ -1,0 +1,8 @@
+{% load plan_tags %}{% autoescape off %}بازپرداخت انجام شد
+
+مبلغ پرداخت‌شده‌ی درخواست {{ number }} به‌طور کامل بازگردانده شد.
+مبلغ: {{ req.total_price|toman }}
+کد پیگیری بازپرداخت: {{ note }}
+
+مشاهده: {{ link }}
+{% endautoescape %}

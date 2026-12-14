@@ -1,0 +1,7 @@
+{% load plan_tags %}{% autoescape off %}تأخیر در تحویل
+
+موعد تحویل درخواست {{ number }} ({{ customer_name }}) گذشته و هنوز تحویل نشده است.
+موعد تحویل: {{ due_at|jalali_tehran:False }}
+
+مشاهده: {{ link }}
+{% endautoescape %}

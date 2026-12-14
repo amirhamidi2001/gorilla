@@ -166,3 +166,4 @@ cython_debug/
 .vscode
 media/
 static_root/
+private_media/

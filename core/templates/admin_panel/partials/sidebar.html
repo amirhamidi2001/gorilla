@@ -53,6 +53,45 @@
     </div>
     {% endif %}
 
+    {% if perms.plans.view_planrequest or perms.plans.verify_payment or perms.plans.manage_library or perms.plans.change_planprice or perms.plans.change_plansettings or perms.plans.view_planholiday %}
+    <div class="ap-nav-section">
+      <div class="ap-nav-section-title">برنامه‌ها</div>
+      {% if perms.plans.view_planrequest %}
+      <a href="{% url 'admin_panel:plan_request_list' %}" class="ap-nav-link {% if url_name == 'plan_request_list' or url_name == 'plan_request_detail' %}active{% endif %}">
+        <i class="bi bi-clipboard2-pulse"></i> درخواست‌های برنامه
+      </a>
+      {% endif %}
+      {% if perms.plans.verify_payment %}
+      <a href="{% url 'admin_panel:plan_receipt_queue' %}" class="ap-nav-link {% if url_name == 'plan_receipt_queue' %}active{% endif %}">
+        <i class="bi bi-receipt-cutoff"></i> رسیدهای در انتظار بررسی
+      </a>
+      {% endif %}
+      {% if perms.plans.manage_library %}
+      <a href="{% url 'admin_panel:plan_exercise_list' %}" class="ap-nav-link {% if url_name == 'plan_exercise_list' or url_name == 'plan_exercise_create' or url_name == 'plan_exercise_update' %}active{% endif %}">
+        <i class="bi bi-activity"></i> کتابخانه‌ی حرکات
+      </a>
+      <a href="{% url 'admin_panel:plan_category_list' %}" class="ap-nav-link {% if url_name == 'plan_category_list' or url_name == 'plan_category_create' or url_name == 'plan_category_update' %}active{% endif %}">
+        <i class="bi bi-tags"></i> دسته‌های حرکات
+      </a>
+      {% endif %}
+      {% if perms.plans.change_planprice %}
+      <a href="{% url 'admin_panel:plan_price_edit' %}" class="ap-nav-link {% if url_name == 'plan_price_edit' %}active{% endif %}">
+        <i class="bi bi-cash-coin"></i> قیمت برنامه‌ها
+      </a>
+      {% endif %}
+      {% if perms.plans.change_plansettings %}
+      <a href="{% url 'admin_panel:plan_settings_edit' %}" class="ap-nav-link {% if url_name == 'plan_settings_edit' %}active{% endif %}">
+        <i class="bi bi-sliders"></i> تنظیمات برنامه‌ها
+      </a>
+      {% endif %}
+      {% if perms.plans.view_planholiday %}
+      <a href="{% url 'admin_panel:plan_holiday_list' %}" class="ap-nav-link {% if url_name == 'plan_holiday_list' or url_name == 'plan_holiday_create' %}active{% endif %}">
+        <i class="bi bi-calendar-x"></i> تعطیلی‌ها
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
     {% if perms.accounts.view_user %}
     <div class="ap-nav-section">
       <div class="ap-nav-section-title">کاربران</div>

@@ -1,0 +1,40 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}دسته‌های حرکات{% endblock %}
+{% block page_title %}دسته‌های حرکات{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / برنامه‌ها / دسته‌های حرکات{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-filter-bar" style="justify-content:space-between;">
+    <a href="{% url 'admin_panel:plan_exercise_list' %}" class="ap-btn ap-btn-outline ap-btn-sm">حرکات</a>
+    <a href="{% url 'admin_panel:plan_category_create' %}" class="ap-btn ap-btn-primary ap-btn-sm"><i class="bi bi-plus-lg"></i> افزودن دسته</a>
+  </div>
+  {% if categories %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>نام</th><th>والد</th><th>وضعیت</th><th>تعداد حرکات</th><th></th></tr></thead>
+      <tbody>
+        {% for c in categories %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td>{{ c.parent.name|default:"-" }}</td>
+          <td>{% if c.is_active %}<span class="ap-badge ap-badge-success">فعال</span>{% else %}<span class="ap-badge ap-badge-muted">غیرفعال</span>{% endif %}</td>
+          <td>{{ c.exercise_count }}</td>
+          <td style="display:flex; gap:6px;">
+            <a href="{% url 'admin_panel:plan_category_update' c.pk %}" class="ap-btn ap-btn-outline ap-btn-sm">ویرایش</a>
+            <form method="post" action="{% url 'admin_panel:plan_category_delete' c.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="ap-btn ap-btn-danger ap-btn-sm" data-ap-confirm="حذف دسته‌ی «{{ c.name }}» غیرقابل بازگشت است.">حذف</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-tags"></i>دسته‌ای یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}

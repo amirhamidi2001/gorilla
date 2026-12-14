@@ -1,0 +1,14 @@
+{% load plan_tags %}
+{% request_stepper plan_request.status as steps %}
+{% if steps %}
+  <ol class="list-unstyled d-flex flex-wrap gap-2 mb-4 plan-stepper" aria-label="مراحل درخواست">
+    {% for step in steps %}
+      <li class="flex-fill text-center small p-2 rounded border
+        {% if step.state == 'done' %}bg-success-subtle border-success{% elif step.state == 'current' %}bg-primary text-white border-primary fw-bold{% else %}text-muted{% endif %}"
+        {% if step.state == 'current' %}aria-current="step"{% endif %}>
+        <span class="d-block">{% if step.state == 'done' %}<i class="bi bi-check-circle-fill"></i>{% else %}{{ step.number|fadigits }}{% endif %}</span>
+        {{ step.label }}
+      </li>
+    {% endfor %}
+  </ol>
+{% endif %}

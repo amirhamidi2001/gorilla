@@ -1,0 +1,58 @@
+{# Small local helper for the supplement lines; same endpoint/CSRF flow as the shop's addToCart. #}
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('.plan-add-to-cart');
+    if (!buttons.length) return;
+    var status = document.getElementById('plan-cart-status');
+    var csrfToken = '{{ csrf_token }}';
+    var url = "{% url 'cart:session-add-product' %}";
+
+    function say(text, ok) {
+      if (!status) return;
+      status.textContent = text;
+      status.className = 'small mb-2 ' + (ok ? 'text-success' : 'text-danger');
+    }
+
+    function addOne(button) {
+      var body = new URLSearchParams();
+      body.append('product_id', button.dataset.productId);
+      body.append('csrfmiddlewaretoken', csrfToken);
+      button.disabled = true;
+      return fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest'},
+        body: body.toString()
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        var counter = document.getElementById('total-cart-item-count');
+        if (counter && data.total_quantity !== undefined) counter.textContent = data.total_quantity;
+        button.disabled = false;
+        return data.added !== false;
+      }).catch(function () { button.disabled = false; return false; });
+    }
+
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        addOne(button).then(function (ok) {
+          say(ok ? 'محصول به سبد خرید اضافه شد.' : 'تعداد انتخاب‌شده بیشتر از موجودی محصول است.', ok);
+        });
+      });
+    });
+
+    var all = document.getElementById('plan-add-all');
+    if (all) {
+      all.addEventListener('click', function () {
+        all.disabled = true;
+        var list = Array.prototype.slice.call(buttons);
+        var failed = 0;
+        list.reduce(function (chain, button) {
+          return chain.then(function () { return addOne(button); }).then(function (ok) { if (!ok) failed += 1; });
+        }, Promise.resolve()).then(function () {
+          all.disabled = false;
+          if (failed) say('برخی محصولات به‌دلیل کمبود موجودی اضافه نشدند.', false);
+          else say('همه‌ی مکمل‌های موجود به سبد خرید اضافه شدند.', true);
+        });
+      });
+    }
+  })();
+</script>

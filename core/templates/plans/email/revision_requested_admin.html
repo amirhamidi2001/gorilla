@@ -1,0 +1,7 @@
+{% extends 'plans/email/base.html' %}{% load plan_tags %}
+{% block heading %}درخواست اصلاح{% endblock %}
+{% block content %}
+  <p>مشتری ({{ customer_name }}) برای درخواست {{ number }} اصلاح خواسته است.</p>
+  <p>پیام: {{ note }}</p>
+  <p>موعد تحویل: {{ req.due_at|jalali_tehran:False }}</p>
+{% endblock %}

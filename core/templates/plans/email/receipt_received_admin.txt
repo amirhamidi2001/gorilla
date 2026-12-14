@@ -1,0 +1,7 @@
+{% load plan_tags %}{% autoescape off %}رسید پرداخت جدید
+
+برای درخواست {{ number }} ({{ customer_name }}) رسید پرداخت ثبت شد و منتظر بررسی است.
+مبلغ: {{ req.total_price|toman }}
+
+مشاهده: {{ link }}
+{% endautoescape %}

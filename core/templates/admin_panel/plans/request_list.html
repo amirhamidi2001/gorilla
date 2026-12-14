@@ -1,0 +1,56 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras plan_tags %}
+{% block title %}درخواست‌های برنامه{% endblock %}
+{% block page_title %}درخواست‌های برنامه{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / درخواست‌های برنامه{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <form class="ap-filter-bar" method="get">
+    <input type="text" name="q" class="form-input" style="max-width:240px;" placeholder="جستجو با شماره درخواست یا ایمیل..." value="{{ search }}">
+    <select name="status" class="form-select" onchange="this.form.submit()">
+      <option value="">همه وضعیت‌ها</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="ap-btn ap-btn-primary ap-btn-sm">جستجو</button>
+    <a href="?overdue=1" class="ap-btn {% if overdue %}ap-btn-primary{% else %}ap-btn-outline{% endif %} ap-btn-sm">از موعد گذشته</a>
+    <a href="?refund=pending" class="ap-btn {% if refund_pending %}ap-btn-primary{% else %}ap-btn-outline{% endif %} ap-btn-sm">در انتظار بازپرداخت</a>
+    {% if overdue or refund_pending or current_status or search %}<a href="{% url 'admin_panel:plan_request_list' %}" class="ap-btn ap-btn-outline ap-btn-sm">پاک‌کردن فیلتر</a>{% endif %}
+  </form>
+
+  {% if plan_requests %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>شماره</th><th>مشتری</th><th>برنامه‌ها</th><th>مبلغ</th><th>وضعیت</th><th>موعد تحویل</th><th>تاریخ ثبت</th><th></th></tr></thead>
+      <tbody>
+        {% for req in plan_requests %}
+        <tr>
+          <td>{{ req.request_number|fadigits }}</td>
+          <td>{{ req.user.email }}</td>
+          <td>{% for item in req.items.all %}{{ item.get_plan_type_display }}{% if not forloop.last %}، {% endif %}{% endfor %}</td>
+          <td>{{ req.total_price|toman }}</td>
+          <td>
+            <span class="ap-badge {{ req.status|ap_status_badge }}">{{ req.get_status_display }}</span>
+            {% if req.refund_state == 'pending' %}<span class="ap-badge ap-badge-danger">بازپرداخت</span>{% endif %}
+          </td>
+          <td>
+            {% if req.due_at and req.status == 'in_progress' or req.due_at and req.status == 'revision_requested' %}
+              {{ req.due_at|jalali_tehran:False }}
+              {% if req.due_at < now %}<span class="ap-badge ap-badge-danger">گذشته</span>{% endif %}
+            {% else %}-{% endif %}
+          </td>
+          <td>{{ req.created_at|jalali_tehran }}</td>
+          <td><a href="{% url 'admin_panel:plan_request_detail' req.pk %}" class="ap-btn ap-btn-outline ap-btn-sm">مشاهده</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-clipboard2-pulse"></i>درخواستی با این مشخصات یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}

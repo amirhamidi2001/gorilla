@@ -90,9 +90,82 @@ WEBSITE_PERMS = [
     "website.delete_newsletter",
 ]
 
+PLAN_PERMS = [
+    # Requests and their workflow.
+    "plans.view_planrequest",
+    "plans.change_planrequest",
+    "plans.verify_payment",
+    "plans.cancel_request",
+    "plans.refund_request",
+    "plans.view_planrequestitem",
+    "plans.view_planrequestattachment",
+    "plans.view_paymentreceipt",
+    "plans.view_planstatuslog",
+    "plans.view_plannotification",
+    # Health data entered by customers (kept behind its own permission).
+    "plans.view_clientprofile",
+    # Authoring the delivered content.
+    "plans.view_planversion",
+    "plans.change_planversion",
+    "plans.view_trainingplan",
+    "plans.change_trainingplan",
+    "plans.view_trainingday",
+    "plans.change_trainingday",
+    "plans.view_trainingdayexercise",
+    "plans.change_trainingdayexercise",
+    "plans.view_nutritionplan",
+    "plans.change_nutritionplan",
+    "plans.view_nutritionday",
+    "plans.change_nutritionday",
+    "plans.view_nutritionmeal",
+    "plans.change_nutritionmeal",
+    "plans.view_supplementplan",
+    "plans.change_supplementplan",
+    "plans.view_supplementline",
+    "plans.change_supplementline",
+    # Exercise library.
+    "plans.manage_library",
+    "plans.view_exercisecategory",
+    "plans.add_exercisecategory",
+    "plans.change_exercisecategory",
+    "plans.delete_exercisecategory",
+    "plans.view_exercise",
+    "plans.add_exercise",
+    "plans.change_exercise",
+    "plans.delete_exercise",
+    # Prices, terms and calendar.
+    "plans.view_planprice",
+    "plans.change_planprice",
+    "plans.view_plansettings",
+    "plans.change_plansettings",
+    "plans.view_planholiday",
+    "plans.add_planholiday",
+    "plans.change_planholiday",
+    "plans.delete_planholiday",
+]
+# ``plans.force_status`` is deliberately NOT in PLAN_PERMS: forcing a status is a
+# superuser action (superusers pass every has_perm check implicitly).
+
+# View-only roles must not see health data, body photos, blood tests, payment
+# receipts or e-mail bodies, so those view permissions stay out of the Viewer role.
+_PLAN_SENSITIVE_VIEW_PERMS = {
+    "plans.view_clientprofile",
+    "plans.view_planrequestattachment",
+    "plans.view_paymentreceipt",
+    "plans.view_plannotification",
+}
+PLAN_VIEWER_PERMS = [p for p in PLAN_PERMS if p not in _PLAN_SENSITIVE_VIEW_PERMS]
+
 VIEW_ONLY_PERMS = [
     p
-    for p in (SHOP_PERMS + ORDER_PERMS + USER_PERMS + BLOG_PERMS + WEBSITE_PERMS)
+    for p in (
+        SHOP_PERMS
+        + ORDER_PERMS
+        + USER_PERMS
+        + BLOG_PERMS
+        + WEBSITE_PERMS
+        + PLAN_VIEWER_PERMS
+    )
     if p.split(".")[1].startswith("view_")
 ]
 
@@ -101,7 +174,14 @@ VIEW_ONLY_PERMS = [
 # permission) rather than an explicit list here.
 ROLE_PERMISSIONS = {
     ROLE_ADMIN: sorted(
-        set(SHOP_PERMS + ORDER_PERMS + USER_PERMS + BLOG_PERMS + WEBSITE_PERMS)
+        set(
+            SHOP_PERMS
+            + ORDER_PERMS
+            + USER_PERMS
+            + BLOG_PERMS
+            + WEBSITE_PERMS
+            + PLAN_PERMS
+        )
     ),
     ROLE_SHOP_MANAGER: SHOP_PERMS,
     ROLE_ORDER_MANAGER: ORDER_PERMS,

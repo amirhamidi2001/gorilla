@@ -1,0 +1,57 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras plan_tags %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:plan_request_list' %}">درخواست‌های برنامه</a> / <a href="{% url 'admin_panel:plan_request_detail' plan_request.pk %}">{{ plan_request.request_number|fadigits }}</a> / ویرایش{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-card-header">
+    <h2 class="ap-card-title">
+      نسخه‌ی {{ draft.number|fadigits }} (پیش‌نویس)
+      <span class="ap-badge {{ plan_request.status|ap_status_badge }}">{{ plan_request.get_status_display }}</span>
+    </h2>
+    <span style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="{% url 'admin_panel:plan_editor_copy' plan_request.pk %}" class="ap-btn ap-btn-outline ap-btn-sm"><i class="bi bi-files"></i> کپی از نسخه‌ی دیگر</a>
+      {% if perms.plans.view_planversion %}<a href="{% url 'admin_panel:plan_version_list' plan_request.pk %}" class="ap-btn ap-btn-outline ap-btn-sm"><i class="bi bi-clock-history"></i> تاریخچه‌ی نسخه‌ها</a>{% endif %}
+      <a href="{% url 'admin_panel:plan_request_detail' plan_request.pk %}" class="ap-btn ap-btn-outline ap-btn-sm">بازگشت به درخواست</a>
+    </span>
+  </div>
+  <div class="ap-card-body">
+    {% if plan_request.due_at %}<p><strong>موعد تحویل:</strong> {{ plan_request.due_at|jalali_tehran:False }}</p>{% endif %}
+    {% if revision_note %}
+    <div class="ap-badge ap-badge-warning" style="display:block; white-space:normal; padding:10px; margin-bottom:10px;">
+      <strong>درخواست اصلاح مشتری:</strong> {{ revision_note }}
+    </div>
+    {% endif %}
+
+    <div id="delivery-panel">
+      {% if problems %}
+      <div class="ap-badge ap-badge-danger" style="display:block; white-space:normal; padding:10px;">
+        <strong>برنامه هنوز کامل نیست:</strong>
+        <ul style="margin:6px 18px 0 0;">{% for problem in problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+      </div>
+      {% else %}
+      <div class="ap-badge ap-badge-success" style="display:block; white-space:normal; padding:10px;">برنامه کامل است و آماده‌ی تحویل.</div>
+      {% endif %}
+      <form method="post" action="{% url 'admin_panel:plan_editor_deliver' plan_request.pk %}" style="margin-top:10px;">
+        {% csrf_token %}
+        <button type="submit" class="ap-btn ap-btn-primary" {% if not can_deliver %}disabled{% endif %}
+                data-ap-confirm="برنامه تحویل داده شود؟ پس از تحویل، این نسخه فقط‌خواندنی می‌شود.">تحویل برنامه به مشتری</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div style="display:flex; gap:8px; margin:14px 0; flex-wrap:wrap;">
+  {% for t in tabs %}
+  <a href="{{ t.url }}" class="ap-btn {% if t.key == tab %}ap-btn-primary{% else %}ap-btn-outline{% endif %}">
+    {{ t.label }} {% if t.complete %}<i class="bi bi-check-circle"></i>{% else %}<i class="bi bi-exclamation-circle"></i>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+
+{% if tab == 'training' %}{% include "admin_panel/plans/editor_training.html" %}
+{% elif tab == 'nutrition' %}{% include "admin_panel/plans/editor_nutrition.html" %}
+{% else %}{% include "admin_panel/plans/editor_supplement.html" %}{% endif %}
+{% endblock %}

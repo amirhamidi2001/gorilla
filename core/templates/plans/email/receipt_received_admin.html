@@ -1,0 +1,6 @@
+{% extends 'plans/email/base.html' %}{% load plan_tags %}
+{% block heading %}رسید پرداخت جدید{% endblock %}
+{% block content %}
+  <p>برای درخواست {{ number }} ({{ customer_name }}) رسید پرداخت ثبت شد و منتظر بررسی است.</p>
+  <p>مبلغ: {{ req.total_price|toman }}</p>
+{% endblock %}

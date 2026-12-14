@@ -9,6 +9,7 @@ class StaticViewSitemap(sitemaps.Sitemap):
     def items(self):
         return [
             "website:index",
+            "plans:pricing",
         ]
 
     def location(self, item):

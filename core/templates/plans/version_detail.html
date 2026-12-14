@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load plan_tags %}
+
+{% block title %}
+  نسخه {{ plan_version.number|fadigits }} برنامه {{ plan_request.request_number }} | فروشگاه اینترنتی مکمل گوریلا
+{% endblock %}
+
+{% block content %}
+  <main class="main">
+    <div class="page-title light-background">
+      <div class="container d-lg-flex justify-content-between align-items-center">
+        <h1 class="mb-2 mb-lg-0">نسخه {{ plan_version.number|fadigits }} برنامه</h1>
+        <nav class="breadcrumbs">
+          <ol>
+            <li><a href="{% url 'website:index' %}">صفحه اصلی</a></li>
+            <li><a href="{% url 'plans:my_requests' %}">برنامه‌های من</a></li>
+            <li><a href="{% url 'plans:request_detail' plan_request.pk %}">{{ plan_request.request_number }}</a></li>
+            <li class="current">نسخه {{ plan_version.number|fadigits }}</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <section class="account section">
+      <div class="container">
+        <div class="mobile-menu d-lg-none mb-4">
+          <button class="mobile-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#profileMenu">
+            <i class="bi bi-grid"></i><span>منو</span>
+          </button>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-3">{% include 'plans/partials/account_menu.html' %}</div>
+          <div class="col-lg-9">
+            <div class="content-area">
+              {% if not is_latest %}
+                <div class="alert alert-secondary">
+                  این یک نسخه‌ی قدیمی و فقط‌خواندنی است.
+                  <a href="{% url 'plans:version_detail' plan_request.pk latest_version.number %}">مشاهده‌ی آخرین نسخه (نسخه‌ی {{ latest_version.number|fadigits }})</a>
+                </div>
+              {% endif %}
+              <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                <p class="small text-muted mb-0">منتشرشده در {{ plan_version.published_at|jalali_tehran }}</p>
+                <a href="{% url 'plans:version_pdf' plan_request.pk plan_version.number %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-file-earmark-pdf"></i> دانلود PDF</a>
+              </div>
+              {% include 'plans/partials/version_content.html' %}
+              {% include 'plans/partials/disclaimer.html' %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  {% if is_latest %}{% include 'plans/partials/cart_script.html' %}{% endif %}
+{% endblock %}

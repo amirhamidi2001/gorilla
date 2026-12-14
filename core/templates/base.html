@@ -17,9 +17,6 @@
     <!-- Author -->
     <meta name="author" content="Amir Hamidi" />
 
-    <!-- enamad -->
-    <meta name="enamad" content="74507309" /> 
-
     <!-- Canonical URL (always the preferred host, per page) -->
     <link rel="canonical" href="{% block canonical %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endblock %}" />
 
@@ -182,6 +179,10 @@
                       <i class="bi bi-bag-check me-2"></i>
                       <span>سفارشات من</span>
                     </a>
+                    <a class="dropdown-item d-flex align-items-center" href="{% url 'plans:my_requests' %}">
+                      <i class="bi bi-clipboard2-pulse me-2"></i>
+                      <span>برنامه‌های من</span>
+                    </a>
                     <a class="dropdown-item d-flex align-items-center" href="{% url 'dashboard:wishlist' %}">
                       <i class="bi bi-heart me-2"></i>
                       <span>موارد دلخواه من</span>
@@ -234,6 +235,9 @@
               </li>
               <li>
                 <a href="{% url 'shop:product-list' %}">فروشگاه</a>
+              </li>
+              <li>
+                <a href="{% url 'plans:pricing' %}">برنامه اختصاصی</a>
               </li>
               <li>
                 <a href="{% url 'cart:cart-summary' %}">سبد خرید</a>

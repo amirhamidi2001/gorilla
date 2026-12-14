@@ -1,0 +1,37 @@
+<div class="profile-menu collapse d-lg-block" id="profileMenu">
+  {% if profile %}
+    <div class="user-info">
+      <div class="user-avatar">
+        <img src="{{ profile.avatar.url }}" alt="Profile" loading="lazy" />
+        <span class="status-badge"><i class="bi bi-shield-check"></i></span>
+      </div>
+      <h4>{{ profile.get_fullname }}</h4>
+    </div>
+  {% endif %}
+  <nav class="menu-nav">
+    <ul class="nav flex-column" role="tablist">
+      <li class="nav-item">
+        <a class="nav-link" href="{% url 'dashboard:orders' %}"><i class="bi bi-box-seam"></i>&nbsp;<span>سفارش ها</span></a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link active" href="{% url 'plans:my_requests' %}"><i class="bi bi-clipboard2-pulse"></i>&nbsp;<span>برنامه‌های من</span></a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{% url 'dashboard:wishlist' %}"><i class="bi bi-heart"></i>&nbsp;<span>علاقه مندی ها</span></a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{% url 'dashboard:wallet' %}"><i class="bi bi-wallet2"></i>&nbsp;<span>پرداخت ها</span></a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{% url 'dashboard:addresses' %}"><i class="bi bi-geo-alt"></i>&nbsp;<span>آدرس ها</span></a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{% url 'dashboard:settings' %}"><i class="bi bi-gear"></i>&nbsp;<span>تنظیمات حساب</span></a>
+      </li>
+    </ul>
+    <div class="menu-footer">
+      <a href="{% url 'website:faq' %}" class="help-link"><i class="bi bi-question-circle"></i>&nbsp;<span>راهنمایی</span></a>
+      <a href="{% url 'accounts:logout' %}" class="logout-link"><i class="bi bi-box-arrow-right"></i>&nbsp;<span>خروج</span></a>
+    </div>
+  </nav>
+</div>

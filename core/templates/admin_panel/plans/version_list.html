@@ -1,0 +1,31 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras plan_tags %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:plan_request_detail' plan_request.pk %}">{{ plan_request.request_number|fadigits }}</a> / نسخه‌ها{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  {% if versions %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>نسخه</th><th>وضعیت</th><th>زمان انتشار</th><th>منتشرکننده</th><th>درخواست اصلاح</th><th></th></tr></thead>
+      <tbody>
+        {% for v in versions %}
+        <tr>
+          <td>{{ v.number|fadigits }}</td>
+          <td><span class="ap-badge {% if v.status == 'published' %}ap-badge-success{% else %}ap-badge-warning{% endif %}">{{ v.get_status_display }}</span></td>
+          <td>{% if v.published_at %}{{ v.published_at|jalali_tehran }}{% else %}-{% endif %}</td>
+          <td>{{ v.published_by.email|default:"-" }}</td>
+          <td>{{ v.revision_note|default:"-"|truncatechars:80 }}</td>
+          <td><a href="{% url 'admin_panel:plan_version_detail' plan_request.pk v.number %}" class="ap-btn ap-btn-outline ap-btn-sm">مشاهده</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-clock-history"></i>هنوز نسخه‌ای ساخته نشده است.</div>
+  {% endif %}
+</div>
+{% endblock %}

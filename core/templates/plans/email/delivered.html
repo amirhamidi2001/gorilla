@@ -1,0 +1,7 @@
+{% extends 'plans/email/base.html' %}{% load plan_tags %}
+{% block heading %}برنامه شما آماده است{% endblock %}
+{% block content %}
+  <p>برنامه‌ی درخواست {{ number }} آماده و در حساب کاربری شما قابل مشاهده است.</p>
+  <p>اعتبار برنامه تا {{ req.valid_until|jalali_tehran:False }} است.</p>
+  <p>برنامه‌ها جایگزین مشاوره‌ی پزشکی نیستند؛ پیش از شروع با پزشک خود مشورت کنید.</p>
+{% endblock %}

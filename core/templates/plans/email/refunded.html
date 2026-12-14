@@ -1,0 +1,7 @@
+{% extends 'plans/email/base.html' %}{% load plan_tags %}
+{% block heading %}بازپرداخت انجام شد{% endblock %}
+{% block content %}
+  <p>مبلغ پرداخت‌شده‌ی درخواست {{ number }} به‌طور کامل بازگردانده شد.</p>
+  <p>مبلغ: {{ req.total_price|toman }}</p>
+  <p>کد پیگیری بازپرداخت: {{ note }}</p>
+{% endblock %}

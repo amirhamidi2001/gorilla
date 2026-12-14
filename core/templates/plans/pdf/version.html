@@ -1,0 +1,100 @@
+{% load plan_tags %}<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>برنامه {{ plan_request.request_number }} - نسخه {{ version.number|fadigits }}</title>
+  <style>
+    @font-face { font-family: "Vazirmatn"; font-weight: 400; src: url("{{ font_regular }}"); }
+    @font-face { font-family: "Vazirmatn"; font-weight: 700; src: url("{{ font_bold }}"); }
+    @page { size: A4; margin: 18mm 15mm; @bottom-center { content: counter(page, persian); font-family: "Vazirmatn"; font-size: 9pt; color: #666; } }
+    body { font-family: "Vazirmatn", sans-serif; font-size: 10.5pt; line-height: 1.7; color: #222; direction: rtl; }
+    h1 { font-size: 18pt; margin: 0 0 4mm; }
+    h2 { font-size: 14pt; margin: 8mm 0 3mm; border-bottom: 1px solid #999; padding-bottom: 1mm; }
+    h3 { font-size: 11.5pt; margin: 5mm 0 2mm; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; }
+    th, td { border: 1px solid #bbb; padding: 1.5mm 2mm; text-align: right; vertical-align: top; }
+    th { background: #f0f0f0; }
+    .meta td { border: none; padding: 0.5mm 2mm; }
+    .warn { border: 1px solid #c9a227; background: #fff8e1; padding: 3mm; margin: 4mm 0; }
+    .drug { color: #8b0000; font-weight: 700; }
+    .muted { color: #666; font-size: 9pt; }
+    .pre { white-space: pre-wrap; }
+    tr, .day { page-break-inside: avoid; }
+  </style>
+</head>
+<body>
+  <h1>برنامه اختصاصی — گوریلا</h1>
+  <table class="meta">
+    <tr><td>شماره درخواست: <span dir="ltr">{{ plan_request.request_number }}</span></td><td>نسخه: {{ version.number|fadigits }}</td></tr>
+    <tr><td>نام: {{ snapshot.full_name|default:"—" }}</td><td>تاریخ انتشار: {{ version.published_at|jalali_tehran:False }}</td></tr>
+    {% if plan_request.valid_until %}<tr><td colspan="2">اعتبار تا: {{ plan_request.valid_until|jalali_tehran:False }}</td></tr>{% endif %}
+  </table>
+
+  <div class="warn">
+    <strong>هشدار پزشکی:</strong>
+    برنامه‌های تمرینی، غذایی و مکمل جایگزین مشاوره، تشخیص یا درمان پزشکی نیستند. پیش از شروع هر برنامه یا مصرف مکمل و دارو، به‌ویژه در صورت بیماری، بارداری، شیردهی یا مصرف دارو، با پزشک خود مشورت کنید. اگر هنگام اجرای برنامه دچار درد قفسه‌ی سینه، سرگیجه‌ی شدید یا تنگی نفس شدید، فوراً آن را متوقف کنید و به پزشک مراجعه کنید.
+  </div>
+
+  {% if training %}
+    <h2>برنامه تمرینی</h2>
+    {% if training.general_notes %}<p class="pre">{{ training.general_notes|fadigits }}</p>{% endif %}
+    {% for day in training.day_list %}
+      <div class="day">
+        <h3>روز {{ day.day_number|fadigits }}{% if day.title %} — {{ day.title }}{% endif %}</h3>
+        {% if day.notes %}<p class="muted pre">{{ day.notes }}</p>{% endif %}
+        <table>
+          <thead><tr><th>حرکت</th><th>ست</th><th>تکرار</th><th>استراحت (ثانیه)</th><th>توضیحات</th></tr></thead>
+          <tbody>
+            {% for ex in day.exercises.all %}
+              <tr><td>{{ ex.exercise_name }}</td><td>{{ ex.sets|default_if_none:""|fadigits }}</td><td>{{ ex.reps|fadigits }}</td><td>{{ ex.rest_seconds|default_if_none:""|fadigits }}</td><td class="pre">{{ ex.notes }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endfor %}
+    {% if training.progression_notes %}<h3>نحوه‌ی پیشرفت</h3><p class="pre">{{ training.progression_notes|fadigits }}</p>{% endif %}
+  {% endif %}
+
+  {% if nutrition %}
+    <h2>برنامه غذایی</h2>
+    {% if nutrition.target_note %}<p class="pre">{{ nutrition.target_note|fadigits }}</p>{% endif %}
+    {% for day in nutrition.day_list %}
+      <div class="day">
+        <h3>{{ day.label }}</h3>
+        <table>
+          <thead><tr><th>وعده</th><th>زمان</th><th>محتوا</th></tr></thead>
+          <tbody>
+            {% for meal in day.meals.all %}
+              <tr><td>{{ meal.title }}</td><td>{{ meal.time_note|fadigits }}</td><td class="pre">{{ meal.content|fadigits }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endfor %}
+    {% if nutrition.hydration_note %}<h3>آب و مایعات</h3><p class="pre">{{ nutrition.hydration_note|fadigits }}</p>{% endif %}
+    {% if nutrition.general_notes %}<p class="pre">{{ nutrition.general_notes|fadigits }}</p>{% endif %}
+  {% endif %}
+
+  {% if supplement %}
+    <h2>برنامه مکمل و دارو</h2>
+    {% if supplement.general_warnings %}<div class="warn pre"><strong>هشدارهای کلی:</strong> {{ supplement.general_warnings|fadigits }}</div>{% endif %}
+    <table>
+      <thead><tr><th>نوع</th><th>نام</th><th>دوز</th><th>زمان مصرف</th><th>مدت</th><th>هشدار و توضیحات</th></tr></thead>
+      <tbody>
+        {% for line in supplement.line_list %}
+          <tr>
+            <td>{% if line.kind == 'drug' %}<span class="drug">دارو</span>{% else %}مکمل{% endif %}</td>
+            <td>{{ line.name }}</td>
+            <td>{{ line.dose|fadigits }}</td>
+            <td>{{ line.get_timing_display }}{% if line.timing_note %} — {{ line.timing_note|fadigits }}{% endif %}</td>
+            <td>{{ line.duration|fadigits }}</td>
+            <td class="pre">{% if line.kind == 'drug' %}<span class="drug">مصرف دارو فقط با نظر و نظارت پزشک.</span> {% endif %}{{ line.warning|fadigits }} {{ line.notes|fadigits }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <p class="muted">تهیه‌شده در {{ generated_at|jalali_tehran }}. این سند محرمانه است و فقط برای صاحب درخواست تهیه شده است.</p>
+</body>
+</html>

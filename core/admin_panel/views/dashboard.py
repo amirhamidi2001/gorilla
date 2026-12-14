@@ -57,6 +57,19 @@ class DashboardView(AdminLoginRequiredMixin, TemplateView):
                 "-created_date"
             )[:6]
 
+        if user.has_perm("plans.view_planrequest"):
+            from plans.models import PlanRequest, PlanSettings
+            from plans.services import capacity
+
+            plan_counts = PlanRequest.objects.aggregate(
+                awaiting_verification=Count("id", filter=Q(status="awaiting_verification")),
+                in_progress=Count("id", filter=Q(status="in_progress")),
+                revision_requested=Count("id", filter=Q(status="revision_requested")),
+            )
+            plan_counts["slots_used"] = capacity.used_slots(now)
+            plan_counts["slots_max"] = PlanSettings.load().max_concurrent
+            context["plan_stats"] = plan_counts
+
         if user.has_perm("shop.view_product"):
             threshold = getattr(settings, "LOW_STOCK_THRESHOLD", 5)
             product_stats = Product.objects.aggregate(

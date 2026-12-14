@@ -1,0 +1,53 @@
+{% extends "admin_panel/base.html" %}
+{% block title %}حرکات{% endblock %}
+{% block page_title %}کتابخانه‌ی حرکات{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / برنامه‌ها / حرکات{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <form class="ap-filter-bar" method="get">
+    <input type="text" name="q" class="form-input" style="max-width:220px;" placeholder="جستجوی حرکت..." value="{{ request.GET.q }}">
+    <select name="category" class="form-select" onchange="this.form.submit()">
+      <option value="">همه‌ی دسته‌ها</option>
+      {% for c in categories %}<option value="{{ c.pk }}" {% if request.GET.category == c.pk|stringformat:"d" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select name="active" class="form-select" onchange="this.form.submit()">
+      <option value="">همه</option>
+      <option value="1" {% if request.GET.active == "1" %}selected{% endif %}>فعال</option>
+      <option value="0" {% if request.GET.active == "0" %}selected{% endif %}>غیرفعال</option>
+    </select>
+    <button type="submit" class="ap-btn ap-btn-primary ap-btn-sm">جستجو</button>
+    <span style="margin-inline-start:auto; display:flex; gap:8px;">
+      <a href="{% url 'admin_panel:plan_category_list' %}" class="ap-btn ap-btn-outline ap-btn-sm">دسته‌ها</a>
+      <a href="{% url 'admin_panel:plan_exercise_create' %}" class="ap-btn ap-btn-primary ap-btn-sm"><i class="bi bi-plus-lg"></i> افزودن حرکت</a>
+    </span>
+  </form>
+  {% if exercises %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>نام</th><th>دسته</th><th>ترتیب</th><th>وضعیت</th><th></th></tr></thead>
+      <tbody>
+        {% for e in exercises %}
+        <tr>
+          <td>{{ e.name }}</td>
+          <td>{{ e.category.name }}</td>
+          <td>{{ e.sort_order }}</td>
+          <td>{% if e.is_active %}<span class="ap-badge ap-badge-success">فعال</span>{% else %}<span class="ap-badge ap-badge-muted">غیرفعال</span>{% endif %}</td>
+          <td style="display:flex; gap:6px;">
+            <a href="{% url 'admin_panel:plan_exercise_update' e.pk %}" class="ap-btn ap-btn-outline ap-btn-sm">ویرایش</a>
+            <form method="post" action="{% url 'admin_panel:plan_exercise_delete' e.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="ap-btn ap-btn-danger ap-btn-sm" data-ap-confirm="حذف حرکت «{{ e.name }}»؟ برنامه‌های نوشته‌شده نام حرکت را نگه می‌دارند.">حذف</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-activity"></i>حرکتی یافت نشد.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load plan_tags %}{% autoescape off %}پرداخت تأیید نشد
+
+پرداخت درخواست {{ number }} تأیید نشد.
+دلیل: {{ note }}
+لطفاً رسید صحیح را تا {{ req.payment_deadline|jalali_tehran }} دوباره بارگذاری کنید.
+
+مشاهده: {{ link }}
+{% endautoescape %}

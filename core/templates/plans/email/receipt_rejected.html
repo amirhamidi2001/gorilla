@@ -1,0 +1,7 @@
+{% extends 'plans/email/base.html' %}{% load plan_tags %}
+{% block heading %}پرداخت تأیید نشد{% endblock %}
+{% block content %}
+  <p>پرداخت درخواست {{ number }} تأیید نشد.</p>
+  <p>دلیل: {{ note }}</p>
+  <p>لطفاً رسید صحیح را تا {{ req.payment_deadline|jalali_tehran }} دوباره بارگذاری کنید.</p>
+{% endblock %}

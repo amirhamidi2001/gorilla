@@ -1,0 +1,104 @@
+{% load plan_tags %}
+{# Read-only content of one published version. Needs: plan_training, plan_nutrition, plan_supplement, plan_allow_cart #}
+{% if plan_training %}
+  <h3 class="h5 mt-4">برنامه تمرینی</h3>
+  {% if plan_training.general_notes %}<p style="white-space: pre-line">{{ plan_training.general_notes }}</p>{% endif %}
+  {% for day in plan_training.day_list %}
+    <div class="card mb-3">
+      <div class="card-header fw-bold">روز {{ day.day_number|fadigits }}{% if day.title %} — {{ day.title }}{% endif %}</div>
+      <div class="card-body p-0">
+        {% if day.notes %}<p class="small text-muted px-3 pt-2 mb-0" style="white-space: pre-line">{{ day.notes }}</p>{% endif %}
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 align-middle">
+            <thead><tr><th>حرکت</th><th>ست</th><th>تکرار</th><th>استراحت (ثانیه)</th><th>توضیحات</th></tr></thead>
+            <tbody>
+              {% for ex in day.exercises.all %}
+                <tr>
+                  <td>{{ ex.exercise_name }}</td>
+                  <td>{{ ex.sets|default_if_none:""|fadigits }}</td>
+                  <td>{{ ex.reps|fadigits }}</td>
+                  <td>{{ ex.rest_seconds|default_if_none:""|fadigits }}</td>
+                  <td class="small" style="white-space: pre-line">{{ ex.notes }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+  {% if plan_training.progression_notes %}
+    <h4 class="h6">نحوه‌ی پیشرفت</h4>
+    <p style="white-space: pre-line">{{ plan_training.progression_notes }}</p>
+  {% endif %}
+{% endif %}
+
+{% if plan_nutrition %}
+  <h3 class="h5 mt-4">برنامه غذایی</h3>
+  {% if plan_nutrition.target_note %}<p style="white-space: pre-line">{{ plan_nutrition.target_note }}</p>{% endif %}
+  {% for day in plan_nutrition.day_list %}
+    <div class="card mb-3">
+      <div class="card-header fw-bold">{{ day.label }}</div>
+      <div class="table-responsive">
+        <table class="table table-sm mb-0 align-middle">
+          <thead><tr><th>وعده</th><th>زمان</th><th>محتوا</th></tr></thead>
+          <tbody>
+            {% for meal in day.meals.all %}
+              <tr>
+                <td>{{ meal.title }}</td>
+                <td>{{ meal.time_note|fadigits }}</td>
+                <td style="white-space: pre-line">{{ meal.content }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endfor %}
+  {% if plan_nutrition.hydration_note %}<h4 class="h6">آب و مایعات</h4><p style="white-space: pre-line">{{ plan_nutrition.hydration_note }}</p>{% endif %}
+  {% if plan_nutrition.general_notes %}<p style="white-space: pre-line">{{ plan_nutrition.general_notes }}</p>{% endif %}
+{% endif %}
+
+{% if plan_supplement %}
+  <h3 class="h5 mt-4">برنامه مکمل و دارو</h3>
+  {# Warnings are always visible, never collapsed. #}
+  <div class="alert alert-danger small" role="alert">
+    <strong>هشدار:</strong> مصرف هر مکمل یا دارو باید با اطلاع و تأیید پزشک شما باشد. داروها فقط با نظر و نظارت پزشک مصرف می‌شوند و از فروشگاه تهیه نمی‌شوند.
+    {% if plan_supplement.general_warnings %}<div class="mt-2" style="white-space: pre-line">{{ plan_supplement.general_warnings }}</div>{% endif %}
+  </div>
+  {% if plan_buyable_lines|length > 1 %}
+    <div class="mb-3">
+      <button type="button" class="btn btn-primary btn-sm" id="plan-add-all">افزودن همه‌ی مکمل‌های موجود به سبد خرید</button>
+    </div>
+  {% endif %}
+  <div id="plan-cart-status" class="small mb-2" role="status" aria-live="polite"></div>
+  {% for line in plan_supplement.line_list %}
+    <div class="card mb-3 {% if line.kind == 'drug' %}border-danger{% endif %}">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <h4 class="h6 mb-1">
+              {% if line.kind == 'drug' %}<span class="badge bg-danger">دارو</span>{% else %}<span class="badge bg-success">مکمل</span>{% endif %}
+              {{ line.name }}
+            </h4>
+            <div class="small">
+              دوز: <strong>{{ line.dose|fadigits }}</strong>
+              — زمان مصرف: {{ line.get_timing_display }}{% if line.timing_note %} ({{ line.timing_note|fadigits }}){% endif %}
+              {% if line.duration %}— مدت: {{ line.duration|fadigits }}{% endif %}
+            </div>
+          </div>
+          {% if line.can_buy %}
+            <button type="button" class="btn btn-outline-primary btn-sm plan-add-to-cart" data-product-id="{{ line.product_id }}">
+              <i class="bi bi-cart-plus"></i> افزودن به سبد خرید
+            </button>
+          {% endif %}
+        </div>
+        {% if line.kind == 'drug' %}
+          <p class="text-danger small fw-bold mb-1 mt-2">مصرف این دارو فقط با نظر و نظارت پزشک مجاز است.</p>
+        {% endif %}
+        {% if line.warning %}<p class="small text-danger mb-1 mt-2" style="white-space: pre-line"><i class="bi bi-exclamation-triangle"></i> {{ line.warning }}</p>{% endif %}
+        {% if line.notes %}<p class="small mb-0 mt-1" style="white-space: pre-line">{{ line.notes }}</p>{% endif %}
+      </div>
+    </div>
+  {% endfor %}
+{% endif %}

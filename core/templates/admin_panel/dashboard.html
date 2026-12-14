@@ -6,7 +6,7 @@
 
 {% block content %}
 
-{% if user_stats or order_stats or product_stats or content_stats %}
+{% if user_stats or order_stats or product_stats or content_stats or plan_stats %}
 <div class="ap-kpi-grid">
   {% if user_stats %}
   <div class="ap-kpi">
@@ -36,6 +36,17 @@
     <div class="ap-kpi-sub">
       <span class="ap-badge ap-badge-warning">{{ order_stats.pending|fadigits }} در انتظار</span>
       <span class="ap-badge ap-badge-info">{{ order_stats.processing|fadigits }} پردازش</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if plan_stats %}
+  <div class="ap-kpi">
+    <div class="ap-kpi-label">برنامه‌های اختصاصی</div>
+    <div class="ap-kpi-value">{{ plan_stats.slots_used|fadigits }} / {{ plan_stats.slots_max|fadigits }}</div>
+    <div class="ap-kpi-sub">
+      <span class="ap-badge ap-badge-warning">{{ plan_stats.awaiting_verification|fadigits }} رسید در انتظار</span>
+      <span class="ap-badge ap-badge-info">{{ plan_stats.in_progress|fadigits }} در حال تهیه</span>
     </div>
   </div>
   {% endif %}

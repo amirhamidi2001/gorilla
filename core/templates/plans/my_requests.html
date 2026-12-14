@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% load plan_tags %}
+
+{% block title %}
+  برنامه‌های من | فروشگاه اینترنتی مکمل گوریلا
+{% endblock %}
+
+{% block content %}
+  <main class="main">
+    <div class="page-title light-background">
+      <div class="container d-lg-flex justify-content-between align-items-center">
+        <h1 class="mb-2 mb-lg-0">برنامه‌های من</h1>
+        <nav class="breadcrumbs">
+          <ol>
+            <li><a href="{% url 'website:index' %}">صفحه اصلی</a></li>
+            <li class="current">برنامه‌های من</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+
+    <section class="account section">
+      <div class="container">
+        <div class="mobile-menu d-lg-none mb-4">
+          <button class="mobile-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#profileMenu">
+            <i class="bi bi-grid"></i><span>منو</span>
+          </button>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-3">{% include 'plans/partials/account_menu.html' %}</div>
+
+          <div class="col-lg-9">
+            <div class="content-area">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 mb-0">درخواست‌های برنامه</h2>
+                <a href="{% url 'plans:request_new' %}" class="btn btn-primary btn-sm">درخواست جدید</a>
+              </div>
+
+              {% if plan_requests %}
+                <div class="table-responsive">
+                  <table class="table align-middle">
+                    <thead>
+                      <tr>
+                        <th>شماره</th>
+                        <th>برنامه‌ها</th>
+                        <th>مبلغ</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ ثبت</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {% for plan_request in plan_requests %}
+                        <tr>
+                          <td dir="ltr" class="text-end">{{ plan_request.request_number }}</td>
+                          <td>{% for item in plan_request.items.all %}{{ item.get_plan_type_display }}{% if not forloop.last %}، {% endif %}{% endfor %}</td>
+                          <td>{{ plan_request.total_price|toman }}</td>
+                          <td><span class="badge {{ plan_request.status|status_badge }}">{{ plan_request.get_status_display }}</span></td>
+                          <td>{{ plan_request.created_at|jalali_tehran:False }}</td>
+                          <td><a href="{% url 'plans:request_detail' plan_request.pk %}" class="btn btn-outline-primary btn-sm">مشاهده</a></td>
+                        </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+
+                {% if is_paginated %}
+                  <nav aria-label="صفحه‌بندی">
+                    <ul class="pagination justify-content-center">
+                      {% if page_obj.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">قبلی</a></li>
+                      {% endif %}
+                      <li class="page-item disabled"><span class="page-link">{{ page_obj.number|fadigits }} از {{ page_obj.paginator.num_pages|fadigits }}</span></li>
+                      {% if page_obj.has_next %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">بعدی</a></li>
+                      {% endif %}
+                    </ul>
+                  </nav>
+                {% endif %}
+              {% else %}
+                <div class="text-center py-5">
+                  <p class="mb-3">هنوز درخواستی برای برنامه ثبت نکرده‌اید.</p>
+                  <a href="{% url 'plans:pricing' %}" class="btn btn-primary">مشاهده‌ی برنامه‌ها و قیمت‌ها</a>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+{% endblock %}

@@ -1,0 +1,23 @@
+{# One single-level inline formset: each form is a compact card. Needs `formset`. #}
+{{ formset.management_form }}
+{% if formset.non_form_errors %}<div class="ap-error-text">{{ formset.non_form_errors }}</div>{% endif %}
+{% for form in formset %}
+<div class="ap-card" style="padding:12px; margin-bottom:10px;{% if form.instance.pk %}{% else %} background:var(--ap-bg);{% endif %}">
+  {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+  {% if form.non_field_errors %}<div class="ap-error-text">{{ form.non_field_errors }}</div>{% endif %}
+  <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start;">
+    {% for field in form.visible_fields %}
+      {% if field.name == 'DELETE' %}
+      <label style="margin-inline-start:auto; align-self:center; font-size:12px; color:var(--ap-danger);">{{ field }} حذف</label>
+      {% else %}
+      <div style="flex:1 1 {% if field.name == 'notes' or field.name == 'content' or field.name == 'warning' %}260px{% else %}140px{% endif %};">
+        <label class="ap-label" for="{{ field.id_for_label }}" style="font-size:11.5px;">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+        {% if field.help_text and forloop.parentloop.first %}<div class="ap-help-text">{{ field.help_text }}</div>{% endif %}
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}

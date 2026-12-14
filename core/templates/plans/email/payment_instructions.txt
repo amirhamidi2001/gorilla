@@ -1,0 +1,11 @@
+{% load plan_tags %}{% autoescape off %}راهنمای پرداخت
+
+درخواست {{ number }} ثبت شد.
+مبلغ قابل پرداخت: {{ req.total_price|toman }}
+شماره کارت: {{ plan_settings.card_number_display|fadigits }}
+به نام: {{ plan_settings.payment_card_holder }}
+مهلت پرداخت: {{ req.payment_deadline|jalali_tehran }}
+پس از پرداخت کارت‌به‌کارت، تصویر رسید را در سایت بارگذاری کنید.
+
+مشاهده: {{ link }}
+{% endautoescape %}

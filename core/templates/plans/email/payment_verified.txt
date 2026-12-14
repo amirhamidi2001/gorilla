@@ -1,0 +1,7 @@
+{% load plan_tags %}{% autoescape off %}پرداخت تأیید شد
+
+پرداخت درخواست {{ number }} تأیید شد و تهیه‌ی برنامه شما آغاز شد.
+موعد تحویل: {{ req.due_at|jalali_tehran:False }}
+
+مشاهده: {{ link }}
+{% endautoescape %}

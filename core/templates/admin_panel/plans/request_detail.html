@@ -1,0 +1,186 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras plan_tags %}
+{% block title %}درخواست {{ plan_request.request_number }}{% endblock %}
+{% block page_title %}درخواست برنامه #{{ plan_request.request_number|fadigits }}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:plan_request_list' %}">درخواست‌های برنامه</a> / {{ plan_request.request_number|fadigits }}{% endblock %}
+
+{% block content %}
+<div class="ap-section-grid">
+  <div>
+    <div class="ap-card">
+      <div class="ap-card-header">
+        <h2 class="ap-card-title">خلاصه‌ی درخواست</h2>
+        <span class="ap-badge {{ plan_request.status|ap_status_badge }}">{{ plan_request.get_status_display }}</span>
+      </div>
+      <div class="ap-table-wrap">
+        <table class="ap-table">
+          <thead><tr><th>برنامه</th><th>قیمت</th></tr></thead>
+          <tbody>
+            {% for item in plan_request.items.all %}
+            <tr><td>{{ item.get_plan_type_display }}</td><td>{{ item.unit_price|toman }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="ap-card-body" style="border-top:1px solid var(--ap-border);">
+        {% if can_edit or can_view_versions %}
+        <p style="display:flex; gap:8px; flex-wrap:wrap;">
+          {% if can_edit %}<a href="{% url 'admin_panel:plan_editor' plan_request.pk %}" class="ap-btn ap-btn-primary ap-btn-sm"><i class="bi bi-pencil-square"></i> ویرایش و تحویل برنامه</a>{% endif %}
+          {% if can_view_versions %}<a href="{% url 'admin_panel:plan_version_list' plan_request.pk %}" class="ap-btn ap-btn-outline ap-btn-sm"><i class="bi bi-clock-history"></i> نسخه‌های برنامه</a>{% endif %}
+        </p>
+        {% endif %}
+        {% if plan_request.status == 'revision_requested' and draft.revision_note %}
+        <p class="ap-badge ap-badge-warning" style="display:block; white-space:normal;"><strong>درخواست اصلاح مشتری:</strong> {{ draft.revision_note }}</p>
+        {% endif %}
+        <p><strong>مبلغ کل: {{ plan_request.total_price|toman }}</strong></p>
+        <p><strong>تاریخ ثبت:</strong> {{ plan_request.created_at|jalali_tehran }}</p>
+        {% if plan_request.payment_deadline %}<p><strong>مهلت پرداخت:</strong> {{ plan_request.payment_deadline|jalali_tehran }}</p>{% endif %}
+        {% if plan_request.payment_verified_at %}<p><strong>تأیید پرداخت:</strong> {{ plan_request.payment_verified_at|jalali_tehran }}</p>{% endif %}
+        {% if plan_request.due_at %}<p><strong>موعد تحویل:</strong> {{ plan_request.due_at|jalali_tehran:False }}{% if is_overdue %} <span class="ap-badge ap-badge-danger">از موعد گذشته</span>{% endif %}</p>{% endif %}
+        {% if plan_request.delivered_late %}<p><span class="ap-badge ap-badge-warning">تحویل با تأخیر انجام شده است</span></p>{% endif %}
+        {% if plan_request.valid_until %}<p><strong>اعتبار تا:</strong> {{ plan_request.valid_until|jalali_tehran:False }}</p>{% endif %}
+        {% if plan_request.status == 'cancelled' %}
+          <p><strong>دلیل لغو:</strong> {{ plan_request.cancel_reason }}</p>
+          <p><strong>بازپرداخت:</strong> {% choice_label 'refund' plan_request.refund_state %}
+            {% if plan_request.refund_state == 'completed' %} — کد پیگیری: <span dir="ltr">{{ plan_request.refund_reference|fadigits }}</span> ({{ plan_request.refunded_at|jalali_tehran }}){% endif %}</p>
+        {% endif %}
+        {% if snapshot.minor_with_supplement %}
+          <p class="ap-badge ap-badge-danger">مشتری زیر ۱۸ سال است و برنامه‌ی مکمل و دارو درخواست کرده است؛ با دقت بیشتری بررسی شود.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="ap-card">
+      <div class="ap-card-header"><h2 class="ap-card-title">رسیدهای پرداخت</h2></div>
+      {% if receipts %}
+      <div class="ap-card-body">
+        {% for receipt in receipts %}
+        <div style="margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--ap-border);">
+          <p>
+            <span class="ap-badge {% if receipt.status == 'approved' %}ap-badge-success{% elif receipt.status == 'rejected' %}ap-badge-danger{% else %}ap-badge-warning{% endif %}">{{ receipt.get_status_display }}</span>
+            مبلغ مورد انتظار: {{ receipt.expected_amount|toman }} — ثبت: {{ receipt.created_at|jalali_tehran }}
+          </p>
+          {% if receipt.tracking_code %}<p>کد پیگیری: <span dir="ltr">{{ receipt.tracking_code|fadigits }}</span></p>{% endif %}
+          {% if receipt.reject_reason %}<p class="ap-text-muted">دلیل رد: {{ receipt.reject_reason }}</p>{% endif %}
+          {% if perms.plans.view_paymentreceipt or perms.plans.verify_payment %}
+            <a href="{% url 'plans:receipt_file' plan_request.pk receipt.pk %}" target="_blank" rel="noopener">
+              <img src="{% url 'plans:receipt_file' plan_request.pk receipt.pk %}" alt="رسید پرداخت" style="max-width:100%; max-height:420px; border-radius:8px; border:1px solid var(--ap-border);">
+            </a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="ap-empty"><i class="bi bi-receipt"></i>رسیدی ثبت نشده است.</div>
+      {% endif %}
+
+      {% if can_review %}
+      <div class="ap-card-body" style="border-top:1px solid var(--ap-border);">
+        <h3 style="font-size:13.5px; margin-bottom:10px;">بررسی پرداخت</h3>
+        <form method="post" action="{% url 'admin_panel:plan_payment_approve' plan_request.pk %}" style="margin-bottom:14px;">
+          {% csrf_token %}
+          <button type="submit" class="ap-btn ap-btn-primary" style="width:100%;justify-content:center;"
+                  data-ap-confirm="پرداخت تأیید و تهیه‌ی برنامه آغاز شود؟">تأیید پرداخت</button>
+        </form>
+        <form method="post" action="{% url 'admin_panel:plan_payment_reject' plan_request.pk %}">
+          {% csrf_token %}
+          <div class="ap-form-row">{{ reject_form.reason }}</div>
+          <button type="submit" class="ap-btn ap-btn-danger" style="width:100%;justify-content:center;"
+                  data-ap-confirm="پرداخت رد شود؟">رد پرداخت</button>
+          <p class="ap-help-text">دلیل رد برای مشتری نمایش داده می‌شود و او می‌تواند دوباره رسید بفرستد.</p>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    {% if can_cancel %}
+    <div class="ap-card">
+      <div class="ap-card-header"><h2 class="ap-card-title">لغو درخواست</h2></div>
+      <div class="ap-card-body">
+        <form method="post" action="{% url 'admin_panel:plan_request_cancel' plan_request.pk %}">
+          {% csrf_token %}
+          <div class="ap-form-row">{{ cancel_form.reason }}</div>
+          <button type="submit" class="ap-btn ap-btn-danger" style="width:100%;justify-content:center;"
+                  data-ap-confirm="درخواست لغو شود؟ در صورت پرداخت، تمام مبلغ باید بازگردانده شود.">لغو درخواست</button>
+          <p class="ap-help-text">دلیل لغو برای مشتری ارسال می‌شود. اگر مشتری پرداخت کرده باشد، بازپرداخت کامل در انتظار ثبت می‌ماند.</p>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if can_refund %}
+    <div class="ap-card">
+      <div class="ap-card-header"><h2 class="ap-card-title">ثبت بازپرداخت</h2></div>
+      <div class="ap-card-body">
+        <p>مبلغ بازپرداخت (کل مبلغ پرداخت‌شده): <strong>{{ plan_request.total_price|toman }}</strong></p>
+        <form method="post" action="{% url 'admin_panel:plan_request_refund' plan_request.pk %}">
+          {% csrf_token %}
+          <div class="ap-form-row">
+            <label class="ap-label" for="{{ refund_form.refund_reference.id_for_label }}">{{ refund_form.refund_reference.label }}<span class="req"> *</span></label>
+            {{ refund_form.refund_reference }}
+          </div>
+          <button type="submit" class="ap-btn ap-btn-primary" style="width:100%;justify-content:center;"
+                  data-ap-confirm="ثبت شود که کل مبلغ به مشتری بازگردانده شده است؟">ثبت بازپرداخت</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div>
+    <div class="ap-card">
+      <div class="ap-card-header"><h2 class="ap-card-title">مشتری</h2></div>
+      <div class="ap-card-body">
+        <p><strong>ایمیل:</strong> {{ plan_request.user.email }}</p>
+        {% if snapshot.full_name %}<p><strong>نام:</strong> {{ snapshot.full_name }}</p>{% endif %}
+        {% if snapshot.phone %}<p><strong>موبایل:</strong> <span dir="ltr">{{ snapshot.phone|fadigits }}</span></p>{% endif %}
+      </div>
+    </div>
+
+    {% if perms.plans.view_clientprofile and snapshot %}
+    <div class="ap-card">
+      <div class="ap-card-header"><h2 class="ap-card-title">اطلاعات بدنی و پزشکی</h2></div>
+      <div class="ap-card-body">
+        <p><strong>قد / وزن:</strong> {{ snapshot.height_cm|fadigits }} سانتی‌متر / {{ snapshot.weight_kg|fadigits }} کیلوگرم</p>
+        <p><strong>سن:</strong> {{ snapshot.age|fadigits }} سال</p>
+        <p><strong>جنسیت:</strong> {% choice_label 'sex' snapshot.sex %}</p>
+        <p><strong>سابقه تمرین:</strong> {% choice_label 'experience' snapshot.training_experience %}</p>
+        <p><strong>هدف:</strong> {% choice_label 'goal' snapshot.goal %}</p>
+        <p><strong>محدودیت‌های پزشکی:</strong> {{ snapshot.medical_conditions }}</p>
+        {% if snapshot.notes %}<p><strong>توضیحات:</strong> {{ snapshot.notes }}</p>{% endif %}
+        {% if attachments %}
+        <p><strong>پیوست‌ها:</strong></p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          {% for attachment in attachments %}
+          {% url 'plans:attachment_file' plan_request.pk attachment.pk as file_url %}
+          <div style="text-align:center; font-size:12px;">
+            {% if attachment.file.name|slice:"-5:" == ".webp" %}
+              <a href="{{ file_url }}" target="_blank" rel="noopener"><img src="{{ file_url }}" alt="{{ attachment.get_kind_display }}" style="width:110px; height:110px; object-fit:cover; border-radius:8px; border:1px solid var(--ap-border);"></a>
+            {% else %}
+              <a href="{{ file_url }}" target="_blank" rel="noopener" class="ap-btn ap-btn-outline ap-btn-sm"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+            {% endif %}
+            <div>{{ attachment.get_kind_display }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="ap-card">
+      <div class="ap-card-header"><h2 class="ap-card-title">سابقه‌ی وضعیت</h2></div>
+      <div class="ap-card-body">
+        {% for entry in history %}
+        <p>
+          {{ entry.created_at|jalali_tehran }} —
+          {% if entry.from_status %}{% choice_label 'status' entry.from_status %} ← {% endif %}<strong>{% choice_label 'status' entry.to_status %}</strong>
+          {% if entry.actor %}<span class="ap-text-muted">({{ entry.actor.email }})</span>{% endif %}
+          {% if entry.is_forced %}<span class="ap-badge ap-badge-danger">اجباری</span>{% endif %}
+          {% if entry.note %}<br><span class="ap-text-muted">{{ entry.note }}</span>{% endif %}
+        </p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

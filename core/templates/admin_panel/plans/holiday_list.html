@@ -1,0 +1,42 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras plan_tags %}
+{% block title %}تعطیلی‌ها{% endblock %}
+{% block page_title %}تعطیلی‌های رسمی{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / برنامه‌ها / تعطیلی‌ها{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-filter-bar" style="justify-content:space-between;">
+    <span class="ap-help-text">روزهای ثبت‌شده در محاسبه‌ی موعد تحویل (به‌جز روزهای کاری) کنار گذاشته می‌شوند.</span>
+    {% if perms.plans.add_planholiday %}
+    <a href="{% url 'admin_panel:plan_holiday_create' %}" class="ap-btn ap-btn-primary ap-btn-sm"><i class="bi bi-plus-lg"></i> افزودن تعطیلی</a>
+    {% endif %}
+  </div>
+  {% if holidays %}
+  <div class="ap-table-wrap">
+    <table class="ap-table">
+      <thead><tr><th>تاریخ</th><th>عنوان</th><th></th></tr></thead>
+      <tbody>
+        {% for h in holidays %}
+        <tr>
+          <td>{{ h.date|jalali_tehran:False }}</td>
+          <td>{{ h.title|default:"-" }}</td>
+          <td>
+            {% if perms.plans.delete_planholiday %}
+            <form method="post" action="{% url 'admin_panel:plan_holiday_delete' h.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="ap-btn ap-btn-danger ap-btn-sm" data-ap-confirm="این تعطیلی حذف شود؟">حذف</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "admin_panel/partials/pagination.html" %}
+  {% else %}
+  <div class="ap-empty"><i class="bi bi-calendar-x"></i>تعطیلی‌ای ثبت نشده است.</div>
+  {% endif %}
+</div>
+{% endblock %}

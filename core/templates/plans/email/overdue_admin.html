@@ -1,0 +1,6 @@
+{% extends 'plans/email/base.html' %}{% load plan_tags %}
+{% block heading %}تأخیر در تحویل{% endblock %}
+{% block content %}
+  <p>موعد تحویل درخواست {{ number }} ({{ customer_name }}) گذشته و هنوز تحویل نشده است.</p>
+  <p>موعد تحویل: {{ due_at|jalali_tehran:False }}</p>
+{% endblock %}

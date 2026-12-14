@@ -1,0 +1,69 @@
+{# Read-only rendering of a version's content. Needs training / nutrition / supplement. #}
+{% load plan_tags %}
+{% if training %}
+<div class="ap-card">
+  <div class="ap-card-header"><h2 class="ap-card-title">برنامه‌ی تمرینی ({{ training.days_count|fadigits }} روز)</h2></div>
+  <div class="ap-card-body">
+    {% if training.general_notes %}<p><strong>توضیحات کلی:</strong> {{ training.general_notes|linebreaksbr }}</p>{% endif %}
+    {% if training.progression_notes %}<p><strong>نحوه‌ی پیشرفت:</strong> {{ training.progression_notes|linebreaksbr }}</p>{% endif %}
+    {% for day in training.days.all %}
+    <h3 style="font-size:13.5px; margin:14px 0 6px;">روز {{ day.day_number|fadigits }}{% if day.title %} — {{ day.title }}{% endif %}</h3>
+    {% if day.notes %}<p class="ap-help-text">{{ day.notes }}</p>{% endif %}
+    <table class="ap-table">
+      <thead><tr><th>حرکت</th><th>ست × تکرار</th><th>استراحت</th><th>توضیح</th></tr></thead>
+      <tbody>
+        {% for ex in day.exercises.all %}
+        <tr><td>{{ ex.exercise_name }}</td><td>{% if ex.sets %}{{ ex.sets|fadigits }}{% endif %}{% if ex.reps %} × {{ ex.reps|fadigits }}{% endif %}</td><td>{% if ex.rest_seconds is not None %}{{ ex.rest_seconds|fadigits }} ثانیه{% endif %}</td><td>{{ ex.notes }}</td></tr>
+        {% empty %}<tr><td colspan="4" class="ap-help-text">حرکتی ثبت نشده است.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% empty %}<p class="ap-help-text">روزی ثبت نشده است.</p>{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if nutrition %}
+<div class="ap-card">
+  <div class="ap-card-header"><h2 class="ap-card-title">برنامه‌ی غذایی</h2></div>
+  <div class="ap-card-body">
+    {% if nutrition.target_note %}<p><strong>هدف:</strong> {{ nutrition.target_note|linebreaksbr }}</p>{% endif %}
+    {% if nutrition.hydration_note %}<p><strong>آب و مایعات:</strong> {{ nutrition.hydration_note|linebreaksbr }}</p>{% endif %}
+    {% if nutrition.general_notes %}<p><strong>توضیحات کلی:</strong> {{ nutrition.general_notes|linebreaksbr }}</p>{% endif %}
+    {% for day in nutrition.days.all %}
+    <h3 style="font-size:13.5px; margin:14px 0 6px;">{{ day.label }}</h3>
+    <table class="ap-table">
+      <thead><tr><th>وعده</th><th>زمان</th><th>محتوا</th></tr></thead>
+      <tbody>
+        {% for meal in day.meals.all %}
+        <tr><td>{{ meal.title }}</td><td>{{ meal.time_note }}</td><td>{{ meal.content|linebreaksbr }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="ap-help-text">وعده‌ای ثبت نشده است.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% empty %}<p class="ap-help-text">روزی ثبت نشده است.</p>{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if supplement %}
+<div class="ap-card">
+  <div class="ap-card-header"><h2 class="ap-card-title">مکمل و دارو</h2></div>
+  <div class="ap-card-body">
+    {% if supplement.general_warnings %}<p><strong>هشدارهای کلی:</strong> {{ supplement.general_warnings|linebreaksbr }}</p>{% endif %}
+    <table class="ap-table">
+      <thead><tr><th>نوع</th><th>نام</th><th>دوز</th><th>زمان مصرف</th><th>مدت</th><th>هشدار</th></tr></thead>
+      <tbody>
+        {% for line in supplement.lines.all %}
+        <tr>
+          <td><span class="ap-badge {% if line.kind == 'drug' %}ap-badge-danger{% else %}ap-badge-info{% endif %}">{{ line.get_kind_display }}</span></td>
+          <td>{{ line.name }}{% if line.product_name_snapshot %}<br><span class="ap-help-text">محصول فروشگاه: {{ line.product_name_snapshot }}</span>{% endif %}</td>
+          <td>{{ line.dose }}</td>
+          <td>{{ line.get_timing_display }}{% if line.timing_note %} — {{ line.timing_note }}{% endif %}</td>
+          <td>{{ line.duration }}</td>
+          <td>{{ line.warning }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="ap-help-text">ردیفی ثبت نشده است.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}

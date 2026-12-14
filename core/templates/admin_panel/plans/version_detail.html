@@ -1,0 +1,20 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras plan_tags %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:plan_request_detail' plan_request.pk %}">{{ plan_request.request_number|fadigits }}</a> / <a href="{% url 'admin_panel:plan_version_list' plan_request.pk %}">نسخه‌ها</a> / {{ version.number|fadigits }}{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-card-body">
+    <p>
+      <span class="ap-badge {% if is_draft %}ap-badge-warning{% else %}ap-badge-success{% endif %}">{{ version.get_status_display }}</span>
+      این صفحه فقط‌خواندنی است.
+      {% if version.published_at %}منتشرشده در {{ version.published_at|jalali_tehran }}{% endif %}
+    </p>
+    {% if version.revision_note %}<p><strong>درخواست اصلاح مشتری:</strong> {{ version.revision_note }}</p>{% endif %}
+    {% if is_draft and perms.plans.change_planversion %}<a href="{% url 'admin_panel:plan_editor' plan_request.pk %}" class="ap-btn ap-btn-primary ap-btn-sm">ویرایش پیش‌نویس</a>{% endif %}
+  </div>
+</div>
+{% include "admin_panel/plans/version_content.html" %}
+{% endblock %}

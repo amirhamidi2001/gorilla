@@ -1,0 +1,6 @@
+{% extends 'plans/email/base.html' %}{% load plan_tags %}
+{% block heading %}پرداخت تأیید شد{% endblock %}
+{% block content %}
+  <p>پرداخت درخواست {{ number }} تأیید شد و تهیه‌ی برنامه شما آغاز شد.</p>
+  <p>موعد تحویل: {{ req.due_at|jalali_tehran:False }}</p>
+{% endblock %}

@@ -27,6 +27,33 @@ def admin_context(request):
                 }
             )
 
+    if user.has_perm("plans.verify_payment"):
+        from plans.models import PlanRequest
+
+        awaiting = PlanRequest.objects.filter(status="awaiting_verification").count()
+        if awaiting:
+            notifications.append(
+                {
+                    "text": f"{awaiting} رسید پرداخت برنامه در انتظار بررسی",
+                    "url": "admin_panel:plan_receipt_queue",
+                }
+            )
+
+    if user.has_perm("plans.view_planrequest"):
+        from django.utils import timezone
+        from plans.models import PlanRequest
+
+        overdue = PlanRequest.objects.filter(
+            status__in=["in_progress", "revision_requested"], due_at__lt=timezone.now()
+        ).count()
+        if overdue:
+            notifications.append(
+                {
+                    "text": f"{overdue} درخواست برنامه از موعد تحویل گذشته است",
+                    "url": "admin_panel:plan_request_list",
+                }
+            )
+
     if user.has_perm("blog.approve_comment"):
         from blog.models import Comment
 

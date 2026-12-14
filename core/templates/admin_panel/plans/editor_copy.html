@@ -1,0 +1,73 @@
+{% extends "admin_panel/base.html" %}
+{% load admin_extras plan_tags %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block breadcrumbs %}<a href="{% url 'admin_panel:dashboard' %}">داشبورد</a> / <a href="{% url 'admin_panel:plan_editor' plan_request.pk %}">ویرایش {{ plan_request.request_number|fadigits }}</a> / کپی{% endblock %}
+
+{% block content %}
+<div class="ap-card">
+  <div class="ap-card-body">
+    <p class="ap-help-text" style="margin-bottom:14px;">فقط محتوای برنامه کپی می‌شود؛ یادداشت‌های شخصی (توضیحات کلی، نحوه‌ی پیشرفت، توضیح هر حرکت و …) کپی نمی‌شوند. منبع باید نسخه‌ی منتشرشده باشد.</p>
+
+    {% if stage == 'choose' %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="stage" value="preview">
+      {% if form.non_field_errors %}<div class="ap-error-text">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="ap-form-row">
+        <label class="ap-label">{{ form.source_version.label }}</label>
+        {% for radio in form.source_version %}
+        <div><label>{{ radio.tag }} {{ radio.choice_label }}</label></div>
+        {% empty %}<div class="ap-help-text">نسخه‌ی منتشرشده‌ای از این مشتری وجود ندارد.</div>{% endfor %}
+        {% for error in form.source_version.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="ap-form-row">
+        <label class="ap-label" for="{{ form.request_number.id_for_label }}">{{ form.request_number.label }}</label>
+        {{ form.request_number }}
+        <div class="ap-help-text">{{ form.request_number.help_text }}</div>
+        {% for error in form.request_number.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="ap-btn ap-btn-primary">ادامه</button>
+        <a href="{% url 'admin_panel:plan_editor' plan_request.pk %}" class="ap-btn ap-btn-outline">انصراف</a>
+      </div>
+    </form>
+
+    {% else %}
+    <h3 style="font-size:14px; margin-bottom:10px;">تأیید کپی</h3>
+    <p>منبع: <strong>{{ source.request.request_number|fadigits }}</strong> — نسخه {{ source.number|fadigits }} (منتشرشده {{ source.published_at|jalali_tehran:False }})</p>
+    <div class="ap-table-wrap">
+      <table class="ap-table">
+        <thead><tr><th>برنامه</th><th>منبع</th><th>محتوای فعلی</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td>{{ row.label }}</td>
+            <td>{{ row.source.days|default:0|fadigits }} روز / {{ row.source.items|default:0|fadigits }} مورد</td>
+            <td>
+              {% if row.replaces %}<span class="ap-badge ap-badge-danger">جایگزین می‌شود</span> {{ row.target.items|fadigits }} مورد{% else %}خالی{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="post" style="margin-top:14px;">
+      {% csrf_token %}
+      <input type="hidden" name="stage" value="confirm">
+      {{ confirm_form.source_version }}
+      {% if confirm_form.non_field_errors %}<div class="ap-error-text">{{ confirm_form.non_field_errors }}</div>{% endif %}
+      <div class="ap-form-row">
+        <label class="ap-label">{{ confirm_form.plan_types.label }}</label>
+        {{ confirm_form.plan_types }}
+        {% for error in confirm_form.plan_types.errors %}<div class="ap-error-text">{{ error }}</div>{% endfor %}
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button type="submit" class="ap-btn ap-btn-danger" data-ap-confirm="محتوای انتخاب‌شده با نسخه‌ی منبع جایگزین شود؟ این کار قابل بازگشت نیست.">تأیید و جایگزینی</button>
+        <a href="{% url 'admin_panel:plan_editor_copy' plan_request.pk %}" class="ap-btn ap-btn-outline">بازگشت</a>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
